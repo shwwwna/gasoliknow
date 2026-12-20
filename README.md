@@ -1,38 +1,62 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# GasoliKnow
 
-## Getting Started
+How much will this drive cost in gas? A fuel trip-cost calculator for Philippine roads, in pesos and litres.
 
-First, run the development server:
+- One-way, round-trip, weekly, monthly and yearly cost
+- City and highway economy, idling in traffic, tolls and parking
+- Carpool split per person
+- Route distance lookup (OpenStreetMap: Photon + OSRM, no API key)
+- Current fuel prices served by a Cloudflare Worker, with a bundled fallback
+- Saved cars and settings (stored in the browser), shareable links, dark mode
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+## Stack
+
+Vite + React 19 + Tailwind CSS v4, deployed as a Cloudflare Worker with static assets.
+Configuration lives in [`cloudflare.config.ts`](cloudflare.config.ts) and is managed with the [`cf`](https://developers.cloudflare.com/cf/) CLI.
+
+```
+src/            React app
+  lib/          pure logic: calc, share links, storage, route lookup, prices client
+  components/   UI
+  data/         bundled fallback fuel prices
+worker/         Cloudflare Worker: /api/prices and the cron that refreshes them
+test/           Vitest unit tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Develop
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+Requires Node 22+.
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+```bash
+npm install
+npm run dev     # app + Worker locally at http://localhost:5173
+npm test
+npm run build
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+```bash
+npx cf auth login --no-browser   # once (CI: set CLOUDFLARE_API_TOKEN)
+npm run deploy                   # vite build && cf deploy --prebuilt
+```
 
-## Learn More
+`cf deploy` provisions the `PRICES` KV namespace on first deploy. The cron trigger refreshes prices every 6 hours.
 
-To learn more about Next.js, take a look at the following resources:
+## Fuel prices
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`worker/scrape.js` scrapes national average gasoline and diesel prices from the pages in `SOURCES`.
+A value is accepted only if it falls between ₱30 and ₱150 per litre. Otherwise the Worker keeps the last good value in KV, or serves
+[`src/data/prices.json`](src/data/prices.json). If scraping stops working, either update the parser and its test
+(`test/scrape.test.js`), or edit `prices.json` by hand and set `"estimate": false` and `"asOf"` to the date of the prices.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+Check that your use of any scraped source complies with that site's terms.
 
-## Deploy on Vercel
+## How the cost is calculated
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```
+litres     = city km ÷ city km/L + highway km ÷ highway km/L + idle minutes ÷ 60 × 0.8
+one way    = litres × price per litre + tolls
+round trip = one way × 2 + parking
+monthly    = round trip × days per week × 52 ÷ 12
+```

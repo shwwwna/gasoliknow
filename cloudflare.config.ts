@@ -1,0 +1,20 @@
+import { bindings, defineConfig, triggers } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "gasoliknow",
+    compatibilityDate: "2026-12-01",
+    entrypoint: "worker/index.js",
+    observability: { enabled: true },
+    env: {
+      // Last good scraped fuel prices. Without a namespace id, `cf deploy` provisions one.
+      PRICES: bindings.kv(),
+    },
+    assets: {
+      notFoundHandling: "single-page-application",
+      runWorkerFirst: ["/api/*"],
+    },
+    // Refresh prices every 6 hours (minute 17 to avoid the top-of-hour rush).
+    triggers: [triggers.scheduled({ schedule: "17 */6 * * *" })],
+  },
+});
