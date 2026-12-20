@@ -14,9 +14,22 @@ function label(p) {
   return [name ?? street, city ?? county, state].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(", ");
 }
 
+/** fetch() that turns network failures into a message a person can act on. */
+async function get(url, signal, what) {
+  let res;
+  try {
+    res = await fetch(url, { signal });
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new Error(`Couldn't reach the ${what} service. Check your connection or use Google Maps.`);
+  }
+  if (res.status === 429) throw new Error(`The free ${what} service is busy. Try again in a minute.`);
+  return res;
+}
+
 export async function geocode(query, signal) {
   const url = `${PHOTON}?${new URLSearchParams({ q: query, limit: "5", lang: "en", bbox: PH_BBOX })}`;
-  const res = await fetch(url, { signal });
+  const res = await get(url, signal, "place search");
   if (!res.ok) throw new Error(`Place search failed (${res.status}).`);
   const data = await res.json();
   return (data.features ?? []).map((f) => ({ label: label(f) || query, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
@@ -25,7 +38,7 @@ export async function geocode(query, signal) {
 /** Returns { km, minutes } for the fastest driving route between two points. */
 export async function drivingRoute(from, to, signal) {
   const url = `${OSRM}${from.lon},${from.lat};${to.lon},${to.lat}?overview=false`;
-  const res = await fetch(url, { signal });
+  const res = await get(url, signal, "routing");
   if (!res.ok) throw new Error(`Route lookup failed (${res.status}).`);
   const data = await res.json();
   const route = data.routes?.[0];

@@ -20,8 +20,8 @@ export default function Results({ result, input, errors, onChange, onShare, shar
   const split = ok && result.people > 1;
 
   return (
-    <div className="space-y-4">
-      <Card className="bg-gradient-to-br from-amber-400 to-orange-500 !border-transparent text-stone-950 dark:from-amber-500 dark:to-orange-600">
+    <div id="results" className="scroll-mt-4 space-y-4">
+      <Card className="border-transparent! bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 dark:from-amber-500 dark:to-orange-600">
         <p className="text-sm font-medium text-stone-900/80">Round trip</p>
         <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums sm:text-6xl" aria-live="polite">
           {v((r) => formatPeso(r.roundTrip))}
@@ -36,7 +36,7 @@ export default function Results({ result, input, errors, onChange, onShare, shar
             <dd className="font-semibold tabular-nums">{v((r) => `${formatNumber(r.litres)} L`)}</dd>
           </div>
           <div>
-            <dt className="text-stone-900/70">Distance, round trip</dt>
+            <dt className="text-stone-900/70">Total distance</dt>
             <dd className="font-semibold tabular-nums">{v((r) => `${formatNumber(r.km, 1)} km`)}</dd>
           </div>
         </dl>

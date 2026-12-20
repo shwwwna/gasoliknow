@@ -6,6 +6,7 @@ import CarProfiles from "./components/CarProfiles.jsx";
 import PriceChips from "./components/PriceChips.jsx";
 import Results from "./components/Results.jsx";
 import Sources from "./components/Sources.jsx";
+import { formatPeso } from "./lib/format.js";
 import { computeTrip, validate, toNumber } from "./lib/calc.js";
 import { DEFAULT_INPUT } from "./lib/defaults.js";
 import { decodeInput, encodeInput } from "./lib/share.js";
@@ -134,8 +135,18 @@ export default function App() {
         </div>
       </main>
 
+      {/* Mobile: keep the answer visible while editing inputs above the results. */}
+      <a
+        href="#results"
+        className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 border-t border-amber-600/30 bg-amber-400/95 px-4 py-3 text-stone-950 backdrop-blur lg:hidden"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <span className="text-sm font-medium">Round trip</span>
+        <span className="text-xl font-bold tabular-nums">{result ? formatPeso(result.roundTrip) : "Check inputs"}</span>
+      </a>
+
       <footer className="border-t border-stone-200 dark:border-stone-800">
-        <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+        <div className="mx-auto max-w-5xl space-y-6 px-4 pt-8 pb-24 lg:pb-8">
           <Sources />
           <p className="text-xs text-stone-500">
             Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Your settings stay in this browser.
