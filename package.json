@@ -6,10 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "npm run build && vite preview",
+    "preview": "vite build && vite preview",
     "test": "vitest run",
-    "deploy": "npm run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "deploy": "vite build && cf deploy --prebuilt"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -21,8 +20,11 @@
     "@vitejs/plugin-react": "^6.3.1",
     "cf": "^1.2.0",
     "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.176.0"
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
