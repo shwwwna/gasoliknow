@@ -1,0 +1,9 @@
+{
+  "asOf": null,
+  "source": "Bundled placeholder. Edit src/data/prices.json or let the Worker scrape live prices.",
+  "estimate": true,
+  "prices": {
+    "gasoline": 60,
+    "diesel": 58
+  }
+}
