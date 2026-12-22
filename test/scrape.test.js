@@ -5,11 +5,16 @@ import { parseDate, parsePrice, scrapePrices } from "../worker/scrape.js";
 const fixture = readFileSync(new URL("./fixtures/price-page.html", import.meta.url), "utf8");
 
 describe("parsePrice", () => {
-  it("finds the peso price and nearby date, ignoring scripts and out-of-range numbers", () => {
-    expect(parsePrice(fixture)).toEqual({ value: 62.35, asOf: "2025-12-08" });
+  it("reads the current price and its date, ignoring scripts and historical figures", () => {
+    expect(parsePrice(fixture)).toEqual({ value: 76.3, asOf: "2026-12-14" });
+  });
+  it("reads the diesel wording, including prices above 150", () => {
+    const page = "<p>The current price of diesel fuel in the Philippines is PHP 153.70 per liter.</p>";
+    expect(parsePrice(page)?.value).toBe(153.7);
   });
   it("returns null when nothing plausible is present", () => {
-    expect(parsePrice("<p>12 PHP</p><p>500 PHP</p>")).toBeNull();
+    expect(parsePrice("<p>The average price is PHP 59.39 per liter.</p>")).toBeNull();
+    expect(parsePrice("<p>The current price is PHP 500.00 per liter.</p>")).toBeNull();
     expect(parsePrice("<p>Access denied</p>")).toBeNull();
   });
 });
@@ -27,8 +32,8 @@ describe("scrapePrices", () => {
     const fake = async (url) =>
       url.includes("diesel") ? new Response("blocked", { status: 403 }) : new Response(fixture, { status: 200 });
     const { doc, errors } = await scrapePrices(fake);
-    expect(doc.prices).toEqual({ gasoline: 62.35 });
-    expect(doc.asOf).toBe("2025-12-08");
+    expect(doc.prices).toEqual({ gasoline: 76.3 });
+    expect(doc.asOf).toBe("2026-12-14");
     expect(errors).toEqual(["diesel: HTTP 403"]);
   });
   it("returns no document when everything fails", async () => {

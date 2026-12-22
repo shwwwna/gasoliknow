@@ -1,9 +1,10 @@
 {
-  "asOf": null,
-  "source": "Bundled placeholder. Edit src/data/prices.json or let the Worker scrape live prices.",
-  "estimate": true,
+  "asOf": "2026-12-14",
+  "source": "GlobalPetrolPrices.com (national average)",
+  "sourceUrl": "https://www.globalpetrolprices.com/Philippines/gasoline_prices/",
+  "estimate": false,
   "prices": {
-    "gasoline": 60,
-    "diesel": 58
+    "gasoline": 76.3,
+    "diesel": 83.7
   }
 }

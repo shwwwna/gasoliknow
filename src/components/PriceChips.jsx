@@ -24,7 +24,17 @@ export default function PriceChips({ data, current, onPick }) {
         ))}
       </div>
       <p className="text-xs text-stone-500 dark:text-stone-400">
-        {data.estimate ? "Rough estimate only. Check today's pump price below." : `National average${data.asOf ? ` as of ${new Date(data.asOf + "T00:00:00").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}` : ""} from ${data.source.replace(/ \(.*\)$/, "")}. Prices vary by station and region.`}
+        {data.estimate ? (
+          "Rough estimate only. Check today's pump price below."
+        ) : (
+          <>
+            National average{data.asOf ? ` as of ${new Date(data.asOf + "T00:00:00").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}` : ""} from{" "}
+            <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-2">
+              {data.source.replace(/ \(.*\)$/, "")}
+            </a>
+            . Prices vary by station and region.
+          </>
+        )}
       </p>
     </div>
   );

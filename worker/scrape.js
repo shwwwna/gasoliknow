@@ -4,7 +4,7 @@
  * Anything else returns null and the caller keeps the last good or bundled data.
  */
 export const MIN_PRICE = 30;
-export const MAX_PRICE = 150;
+export const MAX_PRICE = 200; // diesel reached 153.70 in April 2026
 
 export const SOURCES = {
   gasoline: "https://www.globalpetrolprices.com/Philippines/gasoline_prices/",
@@ -32,20 +32,17 @@ export function parseDate(text) {
 const iso = (y, mo, d) => (d >= 1 && d <= 31 ? `${y}-${String(mo + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}` : null);
 
 /**
- * Extract a per-litre peso price from a page. Looks for a number directly
- * followed by "Philippine Peso" or "PHP", the wording price-tracker pages use.
+ * Extract the current per-litre peso price from a page. Only the "current ... price
+ * ... is PHP X per liter" sentence counts: the same page also quotes historical
+ * averages, highs and lows in pesos, which must never be picked up.
  */
 export function parsePrice(html) {
   const text = stripTags(html);
-  const re = /(\d{2,3}(?:\.\d{1,3})?)\s*(?:Philippine\s+Pesos?|PHP)\b/gi;
-  for (const m of text.matchAll(re)) {
-    const value = Number(m[1]);
-    if (value >= MIN_PRICE && value <= MAX_PRICE) {
-      const around = text.slice(Math.max(0, m.index - 300), m.index + 300);
-      return { value: Math.round(value * 100) / 100, asOf: parseDate(around) };
-    }
-  }
-  return null;
+  const m = text.match(/\bcurrent\b[^.]{0,100}?\bis\s+PHP\s*(\d{2,3}(?:\.\d{1,3})?)\s+per\s+lit(?:er|re)\b/i);
+  if (!m) return null;
+  const value = Number(m[1]);
+  if (value < MIN_PRICE || value > MAX_PRICE) return null;
+  return { value: Math.round(value * 100) / 100, asOf: parseDate(text.slice(m.index, m.index + 250)) };
 }
 
 /** Scrape all sources. Returns a prices document, or null if nothing parsed. */

@@ -36,7 +36,7 @@ describe("worker /api/prices", () => {
     expect((await worker.fetch(req("/api/prices", "POST"), {}, ctx())).status).toBe(405);
   });
   it("cron keeps the last good value for a fuel whose source failed", async () => {
-    const page = "<p>08-Dec-2025: 63.10 Philippine Peso per liter</p>";
+    const page = "<p>The current gasoline price in the Philippines is PHP 63.10 per liter.</p>";
     vi.stubGlobal("fetch", vi.fn(async (url) => (String(url).includes("diesel") ? new Response("", { status: 500 }) : new Response(page))));
     const store = kv({ fetchedAt: "2020-01-01T00:00:00Z", prices: { gasoline: 50, diesel: 55 } });
     const c = ctx();

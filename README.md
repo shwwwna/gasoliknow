@@ -48,11 +48,12 @@ npm run deploy                   # vite build && cf deploy --prebuilt
 ## Fuel prices
 
 `worker/scrape.js` scrapes national average gasoline and diesel prices from the pages in `SOURCES`.
-A value is accepted only if it falls between ₱30 and ₱150 per litre. Otherwise the Worker keeps the last good value in KV, or serves
+It reads only the page's current-price sentence, and accepts a value only between ₱30 and ₱200 per litre. Otherwise the Worker keeps the last good value in KV, or serves
 [`src/data/prices.json`](src/data/prices.json). If scraping stops working, either update the parser and its test
 (`test/scrape.test.js`), or edit `prices.json` by hand and set `"estimate": false` and `"asOf"` to the date of the prices.
 
-Check that your use of any scraped source complies with that site's terms.
+Check that your use of any scraped source complies with that site's terms. GlobalPetrolPrices' terms bar third parties from
+distributing its data without consent, so ask them, especially before any commercial use.
 
 ## How the cost is calculated
 
