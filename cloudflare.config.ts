@@ -6,6 +6,9 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     entrypoint: "worker/index.js",
     observability: { enabled: true },
+    // Served only from the custom domain (gas.bysnstudio.com), set in the Cloudflare dashboard.
+    workersDev: false,
+    previewUrls: false,
     env: {
       // Last good scraped fuel prices. Without a namespace id, `cf deploy` provisions one.
       PRICES: bindings.kv(),
