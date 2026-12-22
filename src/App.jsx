@@ -6,6 +6,10 @@ import CarProfiles from "./components/CarProfiles.jsx";
 import PriceChips from "./components/PriceChips.jsx";
 import Results from "./components/Results.jsx";
 import Sources from "./components/Sources.jsx";
+import Disclosure from "./components/Disclosure.jsx";
+import CarLookup from "./components/CarLookup.jsx";
+import FullTankCheck from "./components/FullTankCheck.jsx";
+import Budget from "./components/Budget.jsx";
 import { formatPeso } from "./lib/format.js";
 import { computeTrip, validate, toNumber } from "./lib/calc.js";
 import { DEFAULT_INPUT } from "./lib/defaults.js";
@@ -37,6 +41,8 @@ export default function App() {
   const errors = useMemo(() => validate(input), [input]);
   const result = useMemo(() => computeTrip(input), [input]);
   const set = (name, value) => setInput((prev) => ({ ...prev, [name]: value }));
+
+  const apply = (patch) => setInput((prev) => ({ ...prev, ...patch }));
 
   useEffect(() => save({ input, cars }), [input, cars]);
 
@@ -72,13 +78,13 @@ export default function App() {
     <div className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       <header className="mx-auto max-w-5xl px-4 pt-8 pb-4 sm:pt-12">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Gasoli<span className="text-amber-500">Know</span>
+          Gasoli<span className="text-amber-700 dark:text-amber-500">Know</span>
         </h1>
         <p className="mt-1 text-stone-600 dark:text-stone-400">How much will this drive cost in gas? Peso and litre estimates for Philippine roads.</p>
       </header>
 
       <main className="mx-auto grid max-w-5xl gap-4 px-4 pb-12 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-start">
-        <div className="space-y-4">
+        <div className="space-y-4 lg:col-start-1 lg:row-start-1">
           <Card title="Trip">
             <RouteFinder onDistance={(km) => set("distance", km)} />
             <Field
@@ -104,6 +110,12 @@ export default function App() {
                 onDelete={(name) => setCars((prev) => prev.filter((x) => x.name !== name))}
               />
             </div>
+            <Disclosure title="Estimate from car model and years used">
+              <CarLookup prices={prices} onApply={apply} />
+            </Disclosure>
+            <Disclosure title="Measure it with two full tanks">
+              <FullTankCheck onApply={apply} />
+            </Disclosure>
           </Card>
 
           <Card title="Fuel price">
@@ -116,22 +128,26 @@ export default function App() {
           <details open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)} className="group rounded-2xl border border-stone-200 bg-white shadow-sm dark:border-stone-800 dark:bg-stone-900/60">
             <summary className="flex cursor-pointer list-none items-center justify-between p-5 text-sm font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
               Highway, traffic, tolls and parking
-              <span className="text-lg transition-transform group-open:rotate-45" aria-hidden>
+              <span className="text-lg transition-transform group-open:rotate-45 motion-reduce:transition-none" aria-hidden>
                 +
               </span>
             </summary>
             <div className="grid gap-4 px-5 pb-5 sm:grid-cols-2">
               <Field label="Highway distance, one way" name="distanceHighway" value={input.distanceHighway} onChange={set} suffix="km" placeholder="0" error={errors.distanceHighway} />
-              <Field label="Highway fuel economy" name="economyHighway" value={input.economyHighway} onChange={set} suffix="km/L" error={errors.economyHighway} hint="Often about 1.5 times city economy." />
-              <Field label="Idling or stuck in traffic" name="minutesIdle" value={input.minutesIdle} onChange={set} suffix="min" placeholder="0" error={errors.minutesIdle} hint="About 0.8 L per hour. Skip if your km/L is from real driving." />
+              <Field label="Highway fuel economy" name="economyHighway" value={input.economyHighway} onChange={set} suffix="km/L" error={errors.economyHighway} hint="From your own highway driving if you can." />
+              <Field label="Idling or stuck in traffic" name="minutesIdle" value={input.minutesIdle} onChange={set} suffix="min" placeholder="0" error={errors.minutesIdle} hint="About 0.95 L per hour, the low end of the US DOE range. Skip if your km/L is from real driving." />
               <Field label="Tolls, one way" name="tolls" value={input.tolls} onChange={set} prefix="₱" placeholder="0" error={errors.tolls} />
               <Field label="Parking per day" name="parking" value={input.parking} onChange={set} prefix="₱" placeholder="0" error={errors.parking} />
             </div>
           </details>
         </div>
 
-        <div className="lg:sticky lg:top-4">
+        <div className="lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <Results result={result} input={input} errors={errors} onChange={set} onShare={share} shareLabel={shareLabel} />
+        </div>
+
+        <div className="lg:col-start-1 lg:row-start-2">
+          <Budget input={input} roundTrip={result?.roundTrip} />
         </div>
       </main>
 
@@ -148,7 +164,7 @@ export default function App() {
       <footer className="border-t border-stone-200 dark:border-stone-800">
         <div className="mx-auto max-w-5xl space-y-6 px-4 pt-8 pb-24 lg:pb-8">
           <Sources />
-          <p className="text-xs text-stone-500">
+          <p className="text-xs text-stone-500 dark:text-stone-400">
             Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Your settings stay in this browser.
           </p>
         </div>

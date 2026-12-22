@@ -7,3 +7,27 @@
 summary::-webkit-details-marker {
   display: none;
 }
+
+@layer base {
+  button,
+  summary,
+  select,
+  input {
+    min-height: 2.75rem;
+  }
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  a[href] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  button:not(:disabled):active,
+  summary:active,
+  a[href]:active {
+    translate: 0 1px;
+  }
+}

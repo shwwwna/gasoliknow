@@ -2,7 +2,7 @@ import { FUELS } from "../lib/prices.js";
 import { formatPeso } from "../lib/format.js";
 
 export default function PriceChips({ data, current, onPick }) {
-  if (!data) return <p className="text-xs text-stone-400">Loading current prices…</p>;
+  if (!data) return <p className="text-xs text-stone-500 dark:text-stone-400">Loading current prices…</p>;
   const entries = Object.entries(data.prices).filter(([k, v]) => FUELS[k] && Number.isFinite(v));
   return (
     <div className="space-y-1.5">

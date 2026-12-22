@@ -42,9 +42,9 @@ describe("computeTrip", () => {
   });
   it("adds highway, idle, tolls and parking", () => {
     const r = computeTrip({ ...base, distanceHighway: "30", economyHighway: "15", minutesIdle: "30", tolls: "100", parking: "50" });
-    expect(r.litres).toBeCloseTo(10 + 2 + 0.4);
-    expect(r.oneWay).toBeCloseTo(12.4 * 60 + 100);
-    expect(r.roundTrip).toBeCloseTo((12.4 * 60 + 100) * 2 + 50);
+    expect(r.litres).toBeCloseTo(10 + 2 + 0.475);
+    expect(r.oneWay).toBeCloseTo(12.475 * 60 + 100);
+    expect(r.roundTrip).toBeCloseTo((12.475 * 60 + 100) * 2 + 50);
   });
   it("splits per person", () => {
     const r = computeTrip({ ...base, people: "4" });

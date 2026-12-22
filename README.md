@@ -4,6 +4,8 @@ How much will this drive cost in gas? A fuel trip-cost calculator for Philippine
 
 - One-way, round-trip, weekly, monthly and yearly cost
 - City and highway economy, idling in traffic, tolls and parking
+- Fuel economy estimate from car model, years in use and upkeep
+- Full-tank-to-full-tank km/L check, and how far a peso budget goes
 - Carpool split per person
 - Route distance lookup (OpenStreetMap: Photon + OSRM, no API key)
 - Current fuel prices served by a Cloudflare Worker, with a bundled fallback
@@ -18,7 +20,7 @@ Configuration lives in [`cloudflare.config.ts`](cloudflare.config.ts) and is man
 src/            React app
   lib/          pure logic: calc, share links, storage, route lookup, prices client
   components/   UI
-  data/         bundled fallback fuel prices
+  data/         bundled fallback fuel prices and car estimates
 worker/         Cloudflare Worker: /api/prices and the cron that refreshes them
 test/           Vitest unit tests
 ```
@@ -55,8 +57,18 @@ Check that your use of any scraped source complies with that site's terms.
 ## How the cost is calculated
 
 ```
-litres     = city km ÷ city km/L + highway km ÷ highway km/L + idle minutes ÷ 60 × 0.8
+litres     = city km ÷ city km/L + highway km ÷ highway km/L + idle minutes ÷ 60 × 0.95
 one way    = litres × price per litre + tolls
 round trip = one way × 2 + parking
 monthly    = round trip × days per week × 52 ÷ 12
 ```
+
+## Car estimates
+
+[`src/data/cars.json`](src/data/cars.json) holds figures from published Philippine road tests, one per model, each with its
+link. They are single reviewers' runs under different conditions, not standard ratings, so add a model only with a test
+you have read that gives both a city and a highway figure.
+
+Years in use do not change the figure: [fueleconomy.gov](https://fueleconomy.gov/feg/myths.shtml) says a maintained car
+loses little even at 10 to 15 years and gives no yearly rate. "Noticeably out of tune" removes about 4%, the
+[US DOE average](https://www.energy.gov/sites/default/files/2021-12/ES-ConsumerGuide-Fuel-Economy-Tips-508.pdf).

@@ -14,7 +14,7 @@ export default function Field({ label, name, value, onChange, prefix, suffix, hi
           error ? "border-red-500 focus-within:ring-red-500/30" : "border-stone-300 focus-within:border-amber-500 focus-within:ring-amber-500/30 dark:border-stone-700"
         }`}
       >
-        {prefix && <span className="flex items-center bg-stone-100 px-3 text-sm text-stone-500 dark:bg-stone-800 dark:text-stone-400">{prefix}</span>}
+        {prefix && <span className="flex items-center bg-stone-100 px-3 text-sm text-stone-600 dark:bg-stone-800 dark:text-stone-400">{prefix}</span>}
         <input
           id={id}
           name={name}
@@ -26,9 +26,9 @@ export default function Field({ label, name, value, onChange, prefix, suffix, hi
           onChange={(e) => onChange(name, e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={hint || error ? hintId : undefined}
-          className="w-full min-w-0 bg-transparent px-3 py-2 text-base tabular-nums text-stone-900 outline-none placeholder:text-stone-400 dark:text-stone-100"
+          className="w-full min-w-0 bg-transparent px-3 py-2 text-base tabular-nums text-stone-900 outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400 dark:text-stone-100"
         />
-        {suffix && <span className="flex items-center whitespace-nowrap bg-stone-100 px-3 text-sm text-stone-500 dark:bg-stone-800 dark:text-stone-400">{suffix}</span>}
+        {suffix && <span className="flex items-center whitespace-nowrap bg-stone-100 px-3 text-sm text-stone-600 dark:bg-stone-800 dark:text-stone-400">{suffix}</span>}
       </div>
       {(error || hint) && (
         <p id={hintId} className={`mt-1 text-xs ${error ? "text-red-600 dark:text-red-400" : "text-stone-500 dark:text-stone-400"}`}>

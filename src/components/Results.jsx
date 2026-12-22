@@ -22,21 +22,21 @@ export default function Results({ result, input, errors, onChange, onShare, shar
   return (
     <div id="results" className="scroll-mt-4 space-y-4">
       <Card className="border-transparent! bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 dark:from-amber-500 dark:to-orange-600">
-        <p className="text-sm font-medium text-stone-900/80">Round trip</p>
+        <p className="text-sm font-medium text-stone-950">Round trip</p>
         <p className="mt-1 text-5xl font-bold tracking-tight tabular-nums sm:text-6xl" aria-live="polite">
           {v((r) => formatPeso(r.roundTrip))}
         </p>
         <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
           <div>
-            <dt className="text-stone-900/70">One way</dt>
+            <dt className="text-stone-950">One way</dt>
             <dd className="font-semibold tabular-nums">{v((r) => formatPeso(r.oneWay))}</dd>
           </div>
           <div>
-            <dt className="text-stone-900/70">Fuel, one way</dt>
+            <dt className="text-stone-950">Fuel, one way</dt>
             <dd className="font-semibold tabular-nums">{v((r) => `${formatNumber(r.litres)} L`)}</dd>
           </div>
           <div>
-            <dt className="text-stone-900/70">Total distance</dt>
+            <dt className="text-stone-950">Total distance</dt>
             <dd className="font-semibold tabular-nums">{v((r) => `${formatNumber(r.km, 1)} km`)}</dd>
           </div>
         </dl>

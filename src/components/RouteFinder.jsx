@@ -3,7 +3,7 @@ import { geocode, drivingRoute, googleMapsUrl } from "../lib/route.js";
 import { formatNumber } from "../lib/format.js";
 
 const inputCls =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100";
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100";
 
 /** Look up one-way driving distance between two places and pass the km up. */
 export default function RouteFinder({ onDistance }) {
@@ -52,7 +52,7 @@ export default function RouteFinder({ onDistance }) {
         )}
         {state.status === "error" && <p className="text-red-600 dark:text-red-400">{state.message}</p>}
         {from.trim() && to.trim() && state.status !== "loading" && (
-          <a className="underline hover:text-amber-600" href={googleMapsUrl(from, to)} target="_blank" rel="noreferrer">
+          <a className="inline-flex min-h-11 items-center underline hover:text-amber-600" href={googleMapsUrl(from, to)} target="_blank" rel="noreferrer">
             Check on Google Maps
           </a>
         )}

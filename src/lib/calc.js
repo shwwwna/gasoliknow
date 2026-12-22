@@ -1,5 +1,9 @@
-/** Fuel an idling car burns, in litres per hour. Typical for a ~1.5-2.0 L engine. */
-export const IDLE_LITRES_PER_HOUR = 0.8;
+/**
+ * Fuel an idling car burns, in litres per hour. US DOE gives a quarter to half a gallon,
+ * depending on engine size and air-conditioning; this is the low end.
+ * https://www.energy.gov/sites/default/files/2021-12/ES-ConsumerGuide-Fuel-Economy-Tips-508.pdf
+ */
+export const IDLE_LITRES_PER_HOUR = 0.95;
 export const WEEKS_PER_MONTH = 52 / 12;
 export const WEEKS_PER_YEAR = 52;
 
