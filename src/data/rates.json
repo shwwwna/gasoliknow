@@ -1,0 +1,5 @@
+{
+  "home": {"label": "At home", "price": 15.59, "about": "Meralco's household rate for December 2026", "source": "GMA News", "url": "https://www.gmanetwork.com/news/money/companies/1012332/meralco-hikes-power-rate-by-p0-393-per-kwh-in-december-2026/story/"},
+  "ac": {"label": "Public, AC", "price": 31, "about": "ACMobility's Metro Manila rate from October 16, 2026", "source": "Top Gear PH", "url": "https://www.topgear.com.ph/news/motoring-news/acmobility-ev-charger-price-oct-2026-a6888-20261006"},
+  "dc": {"label": "Public, DC fast", "price": 37.5, "about": "ACMobility's Metro Manila rate from October 16, 2026", "source": "Top Gear PH", "url": "https://www.topgear.com.ph/news/motoring-news/acmobility-ev-charger-price-oct-2026-a6888-20261006"}
+}

@@ -1,7 +1,7 @@
 const KEY = "gasoliknow:theme";
 const DARK = "(prefers-color-scheme: dark)";
 
-/** The theme on screen now. index.html sets it before first paint, so the page never flashes the wrong one. */
+/** The theme on screen now. index.html and ev.html set it before first paint, so the page never flashes the wrong one. */
 export const currentTheme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 function show(theme) {

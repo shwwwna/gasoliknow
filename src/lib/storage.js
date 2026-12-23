@@ -1,18 +1,22 @@
 const KEY = "gasoliknow:v1";
 
-export function load() {
+/** The object saved under a key, or {} when there is none or it can't be read. */
+export function read(key) {
   try {
-    const raw = localStorage.getItem(KEY);
-    const data = raw ? JSON.parse(raw) : {};
-    return { input: data.input ?? null, cars: Array.isArray(data.cars) ? data.cars : [], fuel: data.fuel };
+    return JSON.parse(localStorage.getItem(key)) ?? {};
   } catch {
-    return { input: null, cars: [] };
+    return {};
   }
 }
 
-export function save(data) {
+export function load() {
+  const data = read(KEY);
+  return { input: data.input ?? null, cars: Array.isArray(data.cars) ? data.cars : [], fuel: data.fuel };
+}
+
+export function save(data, key = KEY) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(key, JSON.stringify(data));
   } catch {
     /* storage full or disabled: keep working without persistence */
   }
