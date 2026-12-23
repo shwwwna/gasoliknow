@@ -41,8 +41,14 @@ npm run build
 
 ## Deploy
 
+Every push to `master` is deployed by [`ci.yml`](.github/workflows/ci.yml) once the tests pass. It needs a repository secret named
+`CLOUDFLARE_API_TOKEN` (GitHub: Settings > Secrets and variables > Actions). Create the token in Cloudflare from the
+"Edit Cloudflare Workers" template, limited to the account that holds the `gasoliknow` Worker.
+
+To deploy by hand:
+
 ```bash
-npx cf auth login --no-browser   # once (CI: set CLOUDFLARE_API_TOKEN)
+npx cf auth login --no-browser   # once
 npm run deploy                   # vite build && cf deploy --prebuilt
 ```
 
