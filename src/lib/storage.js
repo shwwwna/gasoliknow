@@ -4,7 +4,7 @@ export function load() {
   try {
     const raw = localStorage.getItem(KEY);
     const data = raw ? JSON.parse(raw) : {};
-    return { input: data.input ?? null, cars: Array.isArray(data.cars) ? data.cars : [] };
+    return { input: data.input ?? null, cars: Array.isArray(data.cars) ? data.cars : [], fuel: data.fuel };
   } catch {
     return { input: null, cars: [] };
   }

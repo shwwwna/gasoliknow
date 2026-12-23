@@ -1,4 +1,5 @@
 import fallback from "../src/data/prices.json";
+import { parsePoint, trafficRoute } from "./route.js";
 import { scrapePrices } from "./scrape.js";
 
 const KV_KEY = "prices";
@@ -32,12 +33,31 @@ async function getPrices(env, ctx) {
   return fresh ?? fallback;
 }
 
+/** Errors here are expected (no key, quota used up): the app then falls back to OSRM. */
+async function getRoute(url, env) {
+  const fail = (status, error) => Response.json({ error }, { status, headers: { "Cache-Control": "no-store" } });
+  if (!env.TOMTOM_KEY) return fail(503, "Live traffic is not set up.");
+  const from = parsePoint(url.searchParams.get("from"));
+  const to = parsePoint(url.searchParams.get("to"));
+  if (!from || !to) return fail(400, "from and to must be lon,lat points in the Philippines.");
+  try {
+    return json(await trafficRoute(from, to, env.TOMTOM_KEY), 300);
+  } catch (e) {
+    console.warn("traffic route failed:", e.message);
+    return fail(502, "Live traffic is unavailable.");
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/prices") {
       if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET" } });
       return json(await getPrices(env, ctx));
+    }
+    if (url.pathname === "/api/route") {
+      if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET" } });
+      return getRoute(url, env);
     }
     return env.ASSETS.fetch(request);
   },

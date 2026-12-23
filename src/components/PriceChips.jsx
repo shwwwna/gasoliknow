@@ -1,38 +1,35 @@
 import { FUELS } from "../lib/prices.js";
 import { formatPeso } from "../lib/format.js";
 
-export default function PriceChips({ data, current, onPick }) {
-  if (!data) return <p className="text-xs text-stone-500 dark:text-stone-400">Loading current prices…</p>;
+/** Pick a fuel to follow its current average price. */
+export default function PriceChips({ data, fuel, onPick }) {
   const entries = Object.entries(data.prices).filter(([k, v]) => FUELS[k] && Number.isFinite(v));
   return (
-    <div className="space-y-1.5">
-      <div className="flex flex-wrap gap-2">
-        {entries.map(([fuel, price]) => (
+    <div>
+      <div role="group" aria-label="Fuel" className="grid grid-cols-2 gap-3">
+        {entries.map(([key, price]) => (
           <button
-            key={fuel}
+            key={key}
             type="button"
-            onClick={() => onPick(String(price))}
-            aria-pressed={Number(current) === price}
-            className={`rounded-full border px-3 py-1 text-sm ${
-              Number(current) === price
-                ? "border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
-                : "border-stone-300 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
-            }`}
+            onClick={() => onPick(key)}
+            aria-pressed={fuel === key}
+            className="key px-4 py-3 text-left"
           >
-            {FUELS[fuel]} {formatPeso(price)}
+            <span className="block">{FUELS[key]}</span>
+            <span className="block text-3xl leading-tight font-extrabold tracking-tight tabular-nums">{formatPeso(price)}</span>
           </button>
         ))}
       </div>
-      <p className="text-xs text-stone-500 dark:text-stone-400">
+      <p className="note mt-2">
         {data.estimate ? (
-          "Rough estimate only. Check today's pump price below."
+          "Rough estimate only. Check today's pump price at the bottom of the page."
         ) : (
           <>
-            National average{data.asOf ? ` as of ${new Date(data.asOf + "T00:00:00").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}` : ""} from{" "}
-            <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-2">
+            National average{data.asOf ? ` as of ${new Date(data.asOf + "T00:00:00").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}` : ""}, from{" "}
+            <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="link">
               {data.source.replace(/ \(.*\)$/, "")}
             </a>
-            . Prices vary by station and region.
+            . Your station may differ.
           </>
         )}
       </p>

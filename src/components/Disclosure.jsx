@@ -1,14 +1,22 @@
-/** Collapsible sub-section inside a card. */
+/** Plus sign that turns into a minus when the surrounding <details> opens. */
+export function Toggle() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M2 8h12" />
+      <path d="M8 2v12" className="group-open:hidden" />
+    </svg>
+  );
+}
+
+/** Collapsible sub-section. */
 export default function Disclosure({ title, children }) {
   return (
-    <details className="group mt-3 border-t border-stone-200 pt-3 dark:border-stone-800">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium">
+    <details className="group border-t border-line">
+      <summary className="flex list-none items-center justify-between gap-3 py-3 font-semibold hover:text-accent">
         {title}
-        <span className="text-lg text-stone-500 transition-transform group-open:rotate-45 motion-reduce:transition-none dark:text-stone-400" aria-hidden>
-          +
-        </span>
+        <Toggle />
       </summary>
-      <div className="mt-3 space-y-3">{children}</div>
+      <div className="space-y-4 pt-1 pb-5">{children}</div>
     </details>
   );
 }

@@ -69,3 +69,18 @@ export function computeTrip(input) {
     km: (n("distance") + highwayKm) * 2,
   };
 }
+
+/** The figures for one way or the round trip, itemised. Parking counts only in the round trip. */
+export function tripView(result, input, way) {
+  if (!result) return null;
+  const legs = way === "round" ? 2 : 1;
+  return {
+    total: way === "round" ? result.roundTrip : result.oneWay,
+    litres: result.litres * legs,
+    fuel: result.fuel * legs,
+    tolls: (toNumber(input.tolls) ?? 0) * legs,
+    parking: way === "round" ? toNumber(input.parking) ?? 0 : 0,
+    km: (result.km / 2) * legs,
+    people: result.people,
+  };
+}

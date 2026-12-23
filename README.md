@@ -7,7 +7,7 @@ How much will this drive cost in gas? A fuel trip-cost calculator for Philippine
 - Fuel economy estimate from car model, years in use and upkeep
 - Full-tank-to-full-tank km/L check, and how far a peso budget goes
 - Carpool split per person
-- Route distance lookup (OpenStreetMap: Photon + OSRM, no API key)
+- Route lookup that fills in city km, expressway km and, with a TomTom key, minutes lost to traffic
 - Current fuel prices served by a Cloudflare Worker, with a bundled fallback
 - Saved cars and settings (stored in the browser), shareable links, dark mode
 
@@ -21,7 +21,7 @@ src/            React app
   lib/          pure logic: calc, share links, storage, route lookup, prices client
   components/   UI
   data/         bundled fallback fuel prices and car estimates
-worker/         Cloudflare Worker: /api/prices and the cron that refreshes them
+worker/         Cloudflare Worker: /api/prices (and the cron that refreshes them), /api/route
 test/           Vitest unit tests
 ```
 
@@ -44,6 +44,21 @@ npm run deploy                   # vite build && cf deploy --prebuilt
 ```
 
 `cf deploy` provisions the `PRICES` KV namespace on first deploy. The cron trigger refreshes prices every 6 hours.
+
+## Route lookup and traffic
+
+"Find distance" finds places with Photon, then asks the Worker's `/api/route` for a TomTom route with live traffic. Without a key,
+or if TomTom fails, it uses OSRM: distance and expressway km still fill in, but not traffic. Expressways are roads with an
+E-number (E1, E2...) or an expressway name in OpenStreetMap, or TomTom's motorway sections.
+
+Traffic minutes are the travel time now minus the travel time with no traffic. The cost formula counts them as idling.
+
+To turn on live traffic:
+
+1. Get a free key at [developer.tomtom.com](https://developer.tomtom.com). The free tier is 20,000 routing requests a month.
+2. Local: put `TOMTOM_KEY=...` in `.dev.vars` (ignored by git).
+3. Production: add `TOMTOM_KEY` to the `gasoliknow` Worker in the Cloudflare dashboard, with type **Secret** (not Text), then
+   deploy. `cloudflare.config.ts` already lists it.
 
 ## Fuel prices
 

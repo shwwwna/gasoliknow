@@ -1,8 +1,9 @@
 /**
- * Free, keyless route distance using OpenStreetMap services:
+ * Route distance, expressway share and traffic delay:
  *  - Photon (komoot) for geocoding, biased to the Philippines
- *  - OSRM public demo server for driving distance
- * Both are best-effort community services with fair-use limits; callers should
+ *  - our Worker's /api/route (TomTom) for a route with live traffic, when a key is set
+ *  - OSRM public demo server otherwise: distance and expressways, no traffic
+ * Photon and OSRM are best-effort community services with fair-use limits; callers should
  * fall back to the Google Maps link on failure.
  */
 const PH_BBOX = "116.9,4.5,126.7,21.2";
@@ -35,15 +36,38 @@ export async function geocode(query, signal) {
   return (data.features ?? []).map((f) => ({ label: label(f) || query, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] }));
 }
 
-/** Returns { km, minutes } for the fastest driving route between two points. */
+/** OSM gives Philippine expressways E-numbers (E1, E2...). The name covers any without one. */
+function isExpressway(step) {
+  return /(^|;)\s*E\d/.test(step.ref ?? "") || /expressway|tollway|skyway/i.test(step.name ?? "");
+}
+
+/** The Worker's route with live traffic, or null when it isn't available. */
+async function trafficRoute(from, to, signal) {
+  try {
+    const res = await fetch(`/api/route?${new URLSearchParams({ from: `${from.lon},${from.lat}`, to: `${to.lon},${to.lat}` })}`, { signal });
+    return res.ok ? await res.json() : null;
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    return null;
+  }
+}
+
+/**
+ * Returns { km, highwayKm, minutes, delayMinutes } for the fastest driving route between two points.
+ * km is the whole route, highwayKm the expressway part of it. delayMinutes is null without live traffic.
+ */
 export async function drivingRoute(from, to, signal) {
-  const url = `${OSRM}${from.lon},${from.lat};${to.lon},${to.lat}?overview=false`;
+  const live = await trafficRoute(from, to, signal);
+  if (live) return live;
+  const url = `${OSRM}${from.lon},${from.lat};${to.lon},${to.lat}?overview=false&steps=true`;
   const res = await get(url, signal, "routing");
   if (!res.ok) throw new Error(`Route lookup failed (${res.status}).`);
   const data = await res.json();
   const route = data.routes?.[0];
   if (data.code !== "Ok" || !route) throw new Error("No driving route found between those places.");
-  return { km: route.distance / 1000, minutes: route.duration / 60 };
+  const steps = (route.legs ?? []).flatMap((leg) => leg.steps ?? []);
+  const highway = steps.filter(isExpressway).reduce((sum, s) => sum + s.distance, 0);
+  return { km: route.distance / 1000, highwayKm: highway / 1000, minutes: route.duration / 60, delayMinutes: null };
 }
 
 export function googleMapsUrl(from, to) {
