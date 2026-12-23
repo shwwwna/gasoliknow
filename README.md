@@ -1,6 +1,7 @@
 # GasoliKnow
 
 How much will this drive cost in gas? A fuel trip-cost calculator for Philippine roads, in pesos and litres.
+The page at `/ev` does the same for electric cars and e-trikes, in pesos and kWh.
 
 - One-way, round-trip, weekly, monthly and yearly cost
 - City and highway economy, idling in traffic, tolls and parking
@@ -17,10 +18,12 @@ Vite + React 19 + Tailwind CSS v4, deployed as a Cloudflare Worker with static a
 Configuration lives in [`cloudflare.config.ts`](cloudflare.config.ts) and is managed with the [`cf`](https://developers.cloudflare.com/cf/) CLI.
 
 ```
+index.html      gas page (src/main.jsx, src/App.jsx)
+ev.html         electric page at /ev (src/ev.jsx, src/EvApp.jsx)
 src/            React app
   lib/          pure logic: calc, share links, storage, route lookup, prices client
   components/   UI
-  data/         bundled fallback fuel prices and car estimates
+  data/         bundled fallback fuel prices, electricity rates, car and EV estimates
 worker/         Cloudflare Worker: /api/prices (and the cron that refreshes them), /api/route
 test/           Vitest unit tests
 ```
@@ -78,6 +81,31 @@ one way    = litres × price per litre + tolls
 round trip = one way × 2 + parking
 monthly    = round trip × days per week × 52 ÷ 12
 ```
+
+## Electric cars and e-trikes
+
+`src/lib/ev.js` reuses the gas formula, with km/kWh in place of km/L and a charging loss:
+
+```
+kWh = (city km ÷ city km/kWh + highway km ÷ highway km/kWh) ÷ (1 − charging loss)
+```
+
+There is no traffic field: the idling rate below is a petrol engine's, and the EV tests were mostly driven in slow traffic already.
+E-trikes have no highway or toll fields, because the LTO [bars them from national roads](https://www.philstar.com/nation/2026/05/02/2525008/lto-clarifies-e-bike-e-trike-ban).
+
+**Rates** in [`src/data/rates.json`](src/data/rates.json) are typed in by hand, not scraped. Meralco changes its rate every month, so
+update `home` (price, month, link) monthly, and `ac` and `dc` when ACMobility announces new prices.
+
+**Models** in [`src/data/evs.json`](src/data/evs.json) follow the same rule as cars: add one only with a test you have read.
+
+- Cars: km/kWh at the battery, from CarGuide.PH and Top Gear PH. Most tests give one figure, stored as both `city` and `highway`.
+  A second figure counts as `highway` only if the test calls it highway or averaged 40 km/h or more.
+- E-trikes: km/kWh at the wall socket, from two University of the Philippines studies in 2019. The figure is the short route at a 250 kg load.
+
+**Charging loss** is 10% for cars ([fueleconomy.gov](https://www.fueleconomy.gov/feg/atv-ev.shtml), combined driving). That page returned an
+error when fetched, so the figure was taken from search results. For e-trikes measured at the battery it is 34%, the median of the 24
+tests in the [UP Los Baños study](https://ncts.upd.edu.ph/tssp/wp-content/uploads/2019/11/TSSP-2019-Vol2-No2-03-Mariano-Sundo-Madlangbayan-Alfonso-Vergel-Abaya.pdf)
+that metered both the socket and the battery. They ranged from 7% to 67%.
 
 ## Car and motorcycle estimates
 

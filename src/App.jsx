@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import Masthead from "./components/Masthead.jsx";
+import CostBar from "./components/CostBar.jsx";
 import Section, { StepTitle } from "./components/Section.jsx";
 import Field from "./components/Field.jsx";
 import RouteFinder from "./components/RouteFinder.jsx";
@@ -12,11 +14,11 @@ import Disclosure, { Toggle } from "./components/Disclosure.jsx";
 import CarLookup from "./components/CarLookup.jsx";
 import FullTankCheck from "./components/FullTankCheck.jsx";
 import Budget from "./components/Budget.jsx";
-import { formatPeso } from "./lib/format.js";
 import { computeTrip, tripView, validate, toNumber } from "./lib/calc.js";
 import { DEFAULT_INPUT } from "./lib/defaults.js";
 import { decodeInput, encodeInput } from "./lib/share.js";
 import { load, save } from "./lib/storage.js";
+import { useShare } from "./lib/useShare.js";
 import { BUNDLED_PRICES, fetchPrices, initialFuel } from "./lib/prices.js";
 
 const EXTRAS = ["distanceHighway", "minutesIdle", "tolls", "parking"];
@@ -41,8 +43,7 @@ export default function App() {
   // The fuel whose average price we follow, or null once the user types their own.
   const [fuel, setFuel] = useState(init.fuel);
   const [way, setWay] = useState("round");
-  const [shareLabel, setShareLabel] = useState("Share this trip");
-  const [resultVisible, setResultVisible] = useState(false);
+  const [shareLabel, share] = useShare();
   const [moreOpen, setMoreOpen] = useState(() => EXTRAS.some((k) => toNumber(init.input[k]) > 0));
 
   const average = fuel && prices.prices[fuel];
@@ -89,45 +90,9 @@ export default function App() {
     return () => ctrl.abort();
   }, []);
 
-  // The phone bar repeats the total, so hide it while the result itself is on screen.
-  useEffect(() => {
-    const seen = new IntersectionObserver(([entry]) => setResultVisible(entry.isIntersecting), { rootMargin: "0px 0px -160px" });
-    seen.observe(document.getElementById("results"));
-    return () => seen.disconnect();
-  }, []);
-
-  async function share() {
-    // Always carry at least the price, so the other person's page doesn't swap in its own.
-    const qs = encodeInput(input) || `p=${input.price}`;
-    const url = `${window.location.origin}${window.location.pathname}?${qs}`;
-    try {
-      if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-        await navigator.share({ title: "GasoliKnow trip cost", url });
-        return;
-      }
-      await navigator.clipboard.writeText(url);
-      setShareLabel("Link copied");
-    } catch (e) {
-      if (e.name === "AbortError") return;
-      window.prompt("Copy this link:", url);
-    }
-    setTimeout(() => setShareLabel("Share this trip"), 2000);
-  }
-
   return (
     <div className="min-h-screen">
-      <header className="masthead">
-        <div className="mx-auto max-w-5xl px-4 pt-5 pb-28 sm:pt-7 sm:pb-32">
-          <p className="flex items-center gap-2.5 text-lg font-bold">
-            <img src="/favicon.svg" alt="" width="32" height="32" />
-            <span>
-              Gasoli<span className="text-accent">Know</span>
-            </span>
-          </p>
-          <h1 className="mt-7 max-w-3xl text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:mt-10 sm:text-6xl">How much will this drive cost in gas?</h1>
-          <p className="mt-4 text-lg text-muted">Follow the steps. Your cost updates as you go.</p>
-        </div>
-      </header>
+      <Masthead page="gas" title="How much will this drive cost in gas?" note="Follow the steps. Your cost updates as you go." />
 
       <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 -mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="card divide-y divide-line lg:col-start-1 lg:row-start-1">
@@ -184,8 +149,9 @@ export default function App() {
           </details>
         </div>
 
+        {/* The shared link always carries at least the price, so the other person's page doesn't swap in its own. */}
         <div className="lg:top-5 lg:[@media(min-height:42rem)]:sticky lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <TripCost trip={trip} way={way} onWay={setWay} price={toNumber(input.price)} people={input.people} peopleError={errors.people} onChange={set} onShare={share} shareLabel={shareLabel} />
+          <TripCost trip={trip} way={way} onWay={setWay} price={toNumber(input.price)} people={input.people} peopleError={errors.people} onChange={set} onShare={() => share(encodeInput(input) || `p=${input.price}`)} shareLabel={shareLabel} />
         </div>
 
         <div className="space-y-6 lg:col-start-1 lg:row-start-2">
@@ -194,20 +160,7 @@ export default function App() {
         </div>
       </main>
 
-      {/* Phones: keep the answer in view while editing the form above it. */}
-      {!resultVisible && (
-        <a
-          href="#results"
-          className="fixed inset-x-0 bottom-0 z-10 flex items-center justify-between gap-4 pump px-4 pt-3 focus-visible:-outline-offset-4 lg:hidden"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-        >
-          <span>
-            <span className="block text-sm font-semibold">{way === "round" ? "Round trip" : "One way"}</span>
-            <span className="block text-2xl leading-tight font-bold tabular-nums">{trip ? formatPeso(trip.total) : "Check inputs"}</span>
-          </span>
-          <span className="font-semibold underline underline-offset-3">See details</span>
-        </a>
-      )}
+      <CostBar trip={trip} way={way} />
 
       <footer className="border-t border-line">
         <div className="mx-auto max-w-5xl px-4 pt-8 pb-28 lg:pb-10">

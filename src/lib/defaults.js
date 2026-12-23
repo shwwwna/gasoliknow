@@ -10,5 +10,3 @@ export const DEFAULT_INPUT = {
   daysPerWeek: "5",
   people: "1",
 };
-
-export const INPUT_KEYS = Object.keys(DEFAULT_INPUT);

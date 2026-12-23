@@ -26,8 +26,15 @@ function Match({ label, places, index, onPick }) {
   );
 }
 
-/** Look up the one-way drive between two places and pass its km, expressway km and traffic delay up. */
-export default function RouteFinder({ onRoute }) {
+/**
+ * Look up the one-way drive between two places and pass its km, expressway km and traffic delay up.
+ * `tolls` follows the expressway km, and `noTraffic` the minutes when there is no live traffic.
+ */
+export default function RouteFinder({
+  onRoute,
+  tolls = " (tolls not included)",
+  noTraffic = " without traffic. Live traffic isn't available, so add minutes stuck in traffic under step 4.",
+}) {
   const id = useId();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -89,9 +96,9 @@ export default function RouteFinder({ onRoute }) {
         {state.status === "done" && (
           <p className="mt-3">
             <strong>{formatNumber(state.km, 1)} km</strong>
-            {state.highwayKm >= 0.05 && <>, <strong>{formatNumber(state.highwayKm, 1)} km</strong> of it on expressways (tolls not included)</>}. About {Math.round(state.minutes)} min
+            {state.highwayKm >= 0.05 && <>, <strong>{formatNumber(state.highwayKm, 1)} km</strong> of it on expressways{tolls}</>}. About {Math.round(state.minutes)} min
             {state.delayMinutes === null
-              ? " without traffic. Live traffic isn't available, so add minutes stuck in traffic under step 4."
+              ? noTraffic
               : `, ${Math.round(state.delayMinutes)} min of that from traffic right now.`}
           </p>
         )}

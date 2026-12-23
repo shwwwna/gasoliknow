@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-page="ev">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GasoliKnow: How much will this drive cost to charge?</title>
+    <meta name="description" content="Estimate the charging cost of an electric car or e-trike trip in the Philippines, in pesos and kWh. Includes route distance, home and public charging rates, charging loss, tolls, parking and cost split." />
+    <meta name="theme-color" content="#14181c" />
+    <script>
+      // Before first paint: the saved theme, or the device setting. Keep in step with src/lib/theme.js.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem("gasoliknow:theme");
+        } catch (e) {}
+        if (theme !== "dark" && theme !== "light") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <meta property="og:title" content="GasoliKnow: How much will this drive cost to charge?" />
+    <meta property="og:description" content="Peso and kWh estimates for electric cars and e-trikes on Philippine roads." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/ev.jsx"></script>
+  </body>
+</html>
