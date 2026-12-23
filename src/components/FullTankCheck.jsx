@@ -20,7 +20,7 @@ export default function FullTankCheck({ onApply }) {
         {result !== null && (
           <div className="rounded-lg bg-tint p-4">
             <p className="text-lg font-bold tabular-nums">{result} km/L</p>
-            {odd && <p className="mt-1 text-sm font-semibold text-danger">That's unusual for a car. Check both numbers.</p>}
+            {odd && <p className="mt-1 text-sm font-semibold text-danger">{result > 35 ? "High for a car, though normal for many motorcycles. Check both numbers." : "That's unusually low. Check both numbers."}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="key px-4" onClick={() => onApply({ economy: String(result) })}>Use for city</button>
               <button type="button" className="key px-4" onClick={() => onApply({ economyHighway: String(result) })}>Use for highway</button>

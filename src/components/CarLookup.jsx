@@ -5,9 +5,15 @@ import { CONDITIONS, MAX_YEARS, estimateEconomy } from "../lib/economy.js";
 import { FUELS } from "../lib/prices.js";
 import { formatPeso } from "../lib/format.js";
 
-const BRANDS = [...new Set(cars.map((c) => c.brand))];
+const isBike = (c) => c?.type === "motorcycle";
+// Cars and motorcycles get separate groups, since a brand such as Honda makes both.
+const groupOf = (c) => (isBike(c) ? `${c.brand} motorcycles` : c.brand);
+const GROUPS = [...new Set(cars.map(groupOf))];
 
-/** Estimate fuel economy from the car model and upkeep. Years are optional: they only change the advice. */
+/**
+ * Estimate fuel economy from the model and, for cars, upkeep. Years are optional: they only change the advice.
+ * The upkeep and age sources are about cars, so motorcycles get the tested figure as is.
+ */
 export default function CarLookup({ prices, onApply }) {
   const id = useId();
   const [carId, setCarId] = useState("");
@@ -16,8 +22,9 @@ export default function CarLookup({ prices, onApply }) {
   const [applied, setApplied] = useState("");
 
   const car = cars.find((c) => c.id === carId);
-  const yearsGiven = years.trim() !== "";
-  const estimate = estimateEconomy(car, yearsGiven ? years : "0", condition);
+  const bike = isBike(car);
+  const yearsGiven = !bike && years.trim() !== "";
+  const estimate = estimateEconomy(car, yearsGiven ? years : "0", bike ? "good" : condition);
   // Never overwrite a typed price with a rough estimate.
   const price = car && !prices.estimate ? prices.prices[car.fuel] : null;
   const yearsError = yearsGiven && estimateEconomy(cars[0], years, "good") === null ? `Enter 0 to ${MAX_YEARS} years.` : undefined;
@@ -27,12 +34,12 @@ export default function CarLookup({ prices, onApply }) {
   return (
     <>
       <div>
-        <label htmlFor={`${id}-car`} className="label">Car model</label>
+        <label htmlFor={`${id}-car`} className="label">Car or motorcycle model</label>
         <select id={`${id}-car`} className="control" value={carId} onChange={(e) => setCarId(e.target.value)}>
           <option value="">Choose a model</option>
-          {BRANDS.map((brand) => (
-            <optgroup key={brand} label={brand}>
-              {cars.filter((c) => c.brand === brand).map((c) => (
+          {GROUPS.map((group) => (
+            <optgroup key={group} label={group}>
+              {cars.filter((c) => groupOf(c) === group).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.brand} {c.model}
                 </option>
@@ -42,7 +49,7 @@ export default function CarLookup({ prices, onApply }) {
         </select>
         {!car && <p className="note mt-1.5">Only models with a published road test are listed. If yours isn't here, measure it with two full tanks.</p>}
       </div>
-      {car && (
+      {car && !bike && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={`${id}-condition`} className="label">Upkeep</label>
@@ -60,7 +67,7 @@ export default function CarLookup({ prices, onApply }) {
         {estimate && (
           <div className="rounded-lg bg-tint p-4">
             <p className="text-lg font-bold tabular-nums">
-              {estimate.city} km/L city, {estimate.highway} km/L highway
+              {bike ? `${estimate.city} km/L` : `${estimate.city} km/L city, ${estimate.highway} km/L highway`}
             </p>
             <p className="note mt-1">
               From a {car.source} road test{car.year ? `, ${car.year}` : ""}. {car.test} Your driving will differ.{" "}
@@ -68,7 +75,8 @@ export default function CarLookup({ prices, onApply }) {
                 Read the road test
               </a>
             </p>
-            {condition === "untuned" && <p className="note mt-1">About 4% taken off for tuning (US Department of Energy average).</p>}
+            {bike && <p className="note mt-1">The test gave one figure, so it is used for both city and highway. Leave "Stuck in traffic" empty: it assumes a car's idling fuel use.</p>}
+            {!bike && condition === "untuned" && <p className="note mt-1">About 4% taken off for tuning (US Department of Energy average).</p>}
             {yearsGiven && (
               <p className="note mt-1">
                 {estimate.pastGuidance ? "No published figure for cars past 15 years, so nothing is taken off for age. Measure yours with two full tanks." : "Nothing taken off for age: a maintained car loses little, even at 10 to 15 years (fueleconomy.gov)."}

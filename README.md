@@ -4,7 +4,7 @@ How much will this drive cost in gas? A fuel trip-cost calculator for Philippine
 
 - One-way, round-trip, weekly, monthly and yearly cost
 - City and highway economy, idling in traffic, tolls and parking
-- Fuel economy estimate from car model, years in use and upkeep
+- Fuel economy estimate from car model, years in use and upkeep, or from motorcycle model
 - Full-tank-to-full-tank km/L check, and how far a peso budget goes
 - Carpool split per person
 - Route lookup that fills in city km, expressway km and, with a TomTom key, minutes lost to traffic
@@ -79,11 +79,15 @@ round trip = one way × 2 + parking
 monthly    = round trip × days per week × 52 ÷ 12
 ```
 
-## Car estimates
+## Car and motorcycle estimates
 
 [`src/data/cars.json`](src/data/cars.json) holds figures from published Philippine road tests, one per model, each with its
 link. They are single reviewers' runs under different conditions, not standard ratings, so add a model only with a test
 you have read that gives both a city and a highway figure.
+
+Motorcycles (`"type": "motorcycle"`) are the exception: the reviews found give one measured figure, so it is stored as both
+`city` and `highway`. Upkeep and years don't apply to them. The idling rate below is a car's, so it overstates a
+motorcycle's fuel use in traffic.
 
 Years in use do not change the figure: [fueleconomy.gov](https://fueleconomy.gov/feg/myths.shtml) says a maintained car
 loses little even at 10 to 15 years and gives no yearly rate. "Noticeably out of tune" removes about 4%, the
