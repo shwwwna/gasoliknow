@@ -45,3 +45,31 @@ describe("worker /api/prices", () => {
     expect(JSON.parse(store.store.get("prices")).prices).toEqual({ gasoline: 63.1, diesel: 55 });
   });
 });
+
+describe("worker /api/route", () => {
+  const path = "/api/route?from=121,14&to=121,14.02";
+  const env = { TOMTOM_KEY: "k" };
+  const route = {
+    summary: { lengthInMeters: 2300, travelTimeInSeconds: 900, noTrafficTravelTimeInSeconds: 300 },
+    legs: [{ points: [14, 14.01, 14.02].map((latitude) => ({ latitude, longitude: 121 })) }],
+    sections: [{ startPointIndex: 1, endPointIndex: 2, sectionType: "MOTORWAY" }, { startPointIndex: 0, endPointIndex: 2, sectionType: "TRAVEL_MODE" }],
+  };
+
+  it("returns distance, motorway km and traffic delay", async () => {
+    const fetch = vi.fn(async () => Response.json({ routes: [route] }));
+    vi.stubGlobal("fetch", fetch);
+    const body = await (await worker.fetch(req(path), env, ctx())).json();
+    expect(body).toMatchObject({ km: 2.3, minutes: 15, delayMinutes: 10 });
+    expect(body.highwayKm).toBeCloseTo(1.112, 2);
+    expect(fetch.mock.calls[0][0]).toContain("/14,121:14.02,121/json?");
+  });
+  it("answers 503 without a key and 502 when TomTom fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 403 })));
+    expect((await worker.fetch(req(path), {}, ctx())).status).toBe(503);
+    expect((await worker.fetch(req(path), env, ctx())).status).toBe(502);
+  });
+  it("rejects bad points and points outside the Philippines", async () => {
+    expect((await worker.fetch(req("/api/route?from=2.35,48.85&to=121,14"), env, ctx())).status).toBe(400);
+    expect((await worker.fetch(req("/api/route?from=abc"), env, ctx())).status).toBe(400);
+  });
+});

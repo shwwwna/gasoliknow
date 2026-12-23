@@ -16,52 +16,42 @@ export default function CarProfiles({ cars, input, onSelect, onSave, onDelete })
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {cars.length > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Saved cars">
-          {cars.map((car) => (
-            <li key={car.name} className="flex">
-              <button
-                type="button"
-                onClick={() => onSelect(car)}
-                aria-pressed={active?.name === car.name}
-                className={`rounded-l-full border py-1 pl-3 pr-2 text-sm ${
-                  active?.name === car.name
-                    ? "border-amber-500 bg-amber-50 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
-                    : "border-stone-300 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
-                }`}
-              >
-                {car.name} <span className="text-stone-600 dark:text-stone-400">· {car.economy} km/L</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onDelete(car.name)}
-                aria-label={`Delete ${car.name}`}
-                className="rounded-r-full border border-l-0 min-w-11 border-stone-300 px-2 text-sm text-stone-500 hover:text-red-600 dark:text-stone-400 dark:border-stone-700"
-              >
-                ×
-              </button>
-            </li>
-          ))}
+          {cars.map((car) => {
+            const on = active?.name === car.name;
+            return (
+              <li key={car.name} className={`flex max-w-full rounded-lg ${on ? "bg-action text-on-action" : "border border-edge"}`}>
+                <button type="button" onClick={() => onSelect(car)} aria-pressed={on} className="min-w-0 truncate py-1 pr-1 pl-3">
+                  <span className="font-semibold">{car.name}</span> {car.economy} km/L
+                </button>
+                <button type="button" onClick={() => onDelete(car.name)} aria-label={`Delete ${car.name}`} className="grid min-w-11 place-items-center">
+                  <svg viewBox="0 0 16 16" className="size-3" stroke="currentColor" strokeWidth="2" aria-hidden>
+                    <path d="M2 2l12 12M14 2L2 14" />
+                  </svg>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
       {saving ? (
-        <form onSubmit={submit} className="flex gap-2">
-          <input
-            autoFocus
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Car name, e.g. Vios"
-            aria-label="Car name"
-            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-600 dark:border-stone-700 dark:focus:ring-amber-400 dark:bg-stone-900"
-          />
-          <button type="submit" className="rounded-lg bg-amber-500 px-3 text-sm font-medium text-stone-950 hover:bg-amber-400">Save</button>
-          <button type="button" onClick={() => setSaving(false)} className="px-2 text-sm text-stone-500">Cancel</button>
+        <form
+          onSubmit={submit}
+          onKeyDown={(e) => e.key === "Escape" && setSaving(false)}
+          className="flex flex-wrap gap-2"
+        >
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="Car name, e.g. Vios" aria-label="Car name" className="control min-w-40 flex-1" />
+          <button type="submit" className="btn">Save</button>
+          <button type="button" onClick={() => setSaving(false)} className="key px-4">Cancel</button>
         </form>
       ) : (
-        <button type="button" onClick={() => setSaving(true)} className="text-sm text-amber-700 underline-offset-2 hover:underline dark:text-amber-400">
-          + Save this car's fuel economy
-        </button>
+        !active && (
+          <button type="button" onClick={() => setSaving(true)} className="font-semibold text-accent underline underline-offset-3">
+            Save this car for next time
+          </button>
+        )
       )}
     </div>
   );

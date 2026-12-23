@@ -6,11 +6,8 @@ import { FUELS } from "../lib/prices.js";
 import { formatPeso } from "../lib/format.js";
 
 const BRANDS = [...new Set(cars.map((c) => c.brand))];
-const selectCls =
-  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100";
-const labelCls = "mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300";
 
-/** Estimate fuel economy from the car model, years in use and upkeep. */
+/** Estimate fuel economy from the car model and upkeep. Years are optional: they only change the advice. */
 export default function CarLookup({ prices, onApply }) {
   const id = useId();
   const [carId, setCarId] = useState("");
@@ -19,17 +16,19 @@ export default function CarLookup({ prices, onApply }) {
   const [applied, setApplied] = useState("");
 
   const car = cars.find((c) => c.id === carId);
-  const estimate = estimateEconomy(car, years, condition);
-  // Never overwrite a typed price with the bundled rough estimate.
-  const price = car && prices && !prices.estimate ? prices.prices[car.fuel] : null;
-  const yearsError = years.trim() !== "" && estimateEconomy(cars[0], years, "good") === null ? `Enter 0 to ${MAX_YEARS} years.` : undefined;
-  const patch = estimate && { economy: String(estimate.city), economyHighway: String(estimate.highway), ...(price ? { price: String(price) } : {}) };
+  const yearsGiven = years.trim() !== "";
+  const estimate = estimateEconomy(car, yearsGiven ? years : "0", condition);
+  // Never overwrite a typed price with a rough estimate.
+  const price = car && !prices.estimate ? prices.prices[car.fuel] : null;
+  const yearsError = yearsGiven && estimateEconomy(cars[0], years, "good") === null ? `Enter 0 to ${MAX_YEARS} years.` : undefined;
+  const patch = estimate && { economy: String(estimate.city), economyHighway: String(estimate.highway) };
+  const key = JSON.stringify([carId, patch]);
 
   return (
     <>
       <div>
-        <label htmlFor={`${id}-car`} className={labelCls}>Car model</label>
-        <select id={`${id}-car`} className={selectCls} value={carId} onChange={(e) => setCarId(e.target.value)}>
+        <label htmlFor={`${id}-car`} className="label">Car model</label>
+        <select id={`${id}-car`} className="control" value={carId} onChange={(e) => setCarId(e.target.value)}>
           <option value="">Choose a model</option>
           {BRANDS.map((brand) => (
             <optgroup key={brand} label={brand}>
@@ -41,54 +40,54 @@ export default function CarLookup({ prices, onApply }) {
             </optgroup>
           ))}
         </select>
+        {!car && <p className="note mt-1.5">Only models with a published road test are listed. If yours isn't here, measure it with two full tanks.</p>}
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Years in use" name="years" value={years} onChange={(_, v) => setYears(v)} suffix="years" placeholder="e.g. 5" hint="Since it was new. 0 for brand new." error={yearsError} />
-        <div>
-          <label htmlFor={`${id}-condition`} className={labelCls}>Upkeep</label>
-          <select id={`${id}-condition`} className={selectCls} value={condition} onChange={(e) => setCondition(e.target.value)}>
-            {Object.entries(CONDITIONS).map(([key, c]) => (
-              <option key={key} value={key}>{c.label}</option>
-            ))}
-          </select>
+      {car && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor={`${id}-condition`} className="label">Upkeep</label>
+            <select id={`${id}-condition`} className="control" value={condition} onChange={(e) => setCondition(e.target.value)}>
+              {Object.entries(CONDITIONS).map(([value, c]) => (
+                <option key={value} value={value}>{c.label}</option>
+              ))}
+            </select>
+          </div>
+          <Field label="Years in use (optional)" name="years" value={years} onChange={(_, v) => setYears(v)} suffix="years" error={yearsError} />
         </div>
-      </div>
+      )}
 
       <div aria-live="polite">
-        {estimate ? (
-          <div className="rounded-xl bg-stone-100 p-3 text-sm dark:bg-stone-800/60">
-            <p className="font-semibold tabular-nums">
-              About {estimate.city} km/L city, {estimate.highway} km/L highway
+        {estimate && (
+          <div className="rounded-lg bg-tint p-4">
+            <p className="text-lg font-bold tabular-nums">
+              {estimate.city} km/L city, {estimate.highway} km/L highway
             </p>
-            <ul className="mt-1 space-y-1 text-xs text-stone-600 dark:text-stone-400">
-              <li>
-                {car.source} road test{car.year ? `, ${car.year}` : ""}. {car.test} Your driving will differ.
-              </li>
-              <li>
+            <p className="note mt-1">
+              From a {car.source} road test{car.year ? `, ${car.year}` : ""}. {car.test} Your driving will differ.{" "}
+              <a href={car.url} target="_blank" rel="noreferrer" className="link">
+                Read the road test
+              </a>
+            </p>
+            {condition === "untuned" && <p className="note mt-1">About 4% taken off for tuning (US Department of Energy average).</p>}
+            {yearsGiven && (
+              <p className="note mt-1">
                 {estimate.pastGuidance ? "No published figure for cars past 15 years, so nothing is taken off for age. Measure yours with two full tanks." : "Nothing taken off for age: a maintained car loses little, even at 10 to 15 years (fueleconomy.gov)."}
-              </li>
-              {condition === "untuned" && <li>About 4% taken off for tuning (US Department of Energy average).</li>}
-            </ul>
-            <a href={car.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center text-xs underline underline-offset-2">
-              Read the road test
-            </a>
-            <br />
+              </p>
+            )}
             <button
               type="button"
               onClick={() => {
-                onApply(patch);
-                setApplied(JSON.stringify(patch));
+                onApply(patch, price ? car.fuel : undefined);
+                setApplied(key);
               }}
-              className="rounded-lg bg-amber-500 px-3 py-1.5 text-sm font-medium text-stone-950 hover:bg-amber-400"
+              className="btn mt-3"
             >
-              {applied === JSON.stringify(patch) ? "Applied" : "Use these figures"}
+              {applied === key ? "Figures applied" : "Use these figures"}
             </button>
-            <p className="mt-1 text-xs text-stone-600 dark:text-stone-400">
+            <p className="note mt-2">
               {price ? `Also sets the ${FUELS[car.fuel].toLowerCase()} price to ${formatPeso(price)}.` : `This model runs on ${FUELS[car.fuel].toLowerCase()}. Check that your price per litre is for that fuel.`}
             </p>
           </div>
-        ) : (
-          <p className="text-xs text-stone-500 dark:text-stone-400">Pick a model and enter the years to see an estimate. Only models with a published road test we could check are listed. For others, use the full-tank check below.</p>
         )}
       </div>
     </>

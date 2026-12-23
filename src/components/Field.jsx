@@ -6,15 +6,15 @@ export default function Field({ label, name, value, onChange, prefix, suffix, hi
   const hintId = `${id}-hint`;
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-stone-700 dark:text-stone-300">
+      <label htmlFor={id} className="label">
         {label}
       </label>
       <div
-        className={`flex items-stretch overflow-hidden rounded-lg border bg-white focus-within:ring-2 dark:bg-stone-900 ${
-          error ? "border-red-500 focus-within:ring-red-500/30" : "border-stone-300 focus-within:border-amber-500 focus-within:ring-amber-500/30 dark:border-stone-700"
+        className={`flex items-center rounded-lg border bg-panel px-3 focus-within:outline-3 focus-within:-outline-offset-1 ${
+          error ? "border-danger focus-within:outline-danger" : "border-edge focus-within:outline-accent"
         }`}
       >
-        {prefix && <span className="flex items-center bg-stone-100 px-3 text-sm text-stone-600 dark:bg-stone-800 dark:text-stone-400">{prefix}</span>}
+        {prefix && <span className="pr-1.5 text-lg text-muted">{prefix}</span>}
         <input
           id={id}
           name={name}
@@ -24,14 +24,15 @@ export default function Field({ label, name, value, onChange, prefix, suffix, hi
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(name, e.target.value)}
+          onFocus={(e) => e.target.select()}
           aria-invalid={error ? true : undefined}
           aria-describedby={hint || error ? hintId : undefined}
-          className="w-full min-w-0 bg-transparent px-3 py-2 text-base tabular-nums text-stone-900 outline-none placeholder:text-stone-500 dark:placeholder:text-stone-400 dark:text-stone-100"
+          className="w-full min-w-0 bg-transparent py-2 text-lg font-semibold tabular-nums outline-none placeholder:font-normal placeholder:text-muted"
         />
-        {suffix && <span className="flex items-center whitespace-nowrap bg-stone-100 px-3 text-sm text-stone-600 dark:bg-stone-800 dark:text-stone-400">{suffix}</span>}
+        {suffix && <span className="pl-2 whitespace-nowrap text-muted">{suffix}</span>}
       </div>
       {(error || hint) && (
-        <p id={hintId} className={`mt-1 text-xs ${error ? "text-red-600 dark:text-red-400" : "text-stone-500 dark:text-stone-400"}`}>
+        <p id={hintId} className={`note mt-1.5 ${error ? "font-semibold text-danger!" : ""}`}>
           {error || hint}
         </p>
       )}

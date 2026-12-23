@@ -5,7 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>GasoliKnow: How much will this drive cost in gas?</title>
     <meta name="description" content="Estimate the fuel cost of a car trip in the Philippines, in pesos and litres. Includes route distance, highway, traffic, tolls, parking and carpool split." />
-    <meta name="theme-color" content="#f59e0b" />
+    <meta name="theme-color" content="#14181c" />
+    <script>
+      // Before first paint: the saved theme, or the device setting. Keep in step with src/lib/theme.js.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem("gasoliknow:theme");
+        } catch (e) {}
+        if (theme !== "dark" && theme !== "light") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <meta property="og:title" content="GasoliKnow: How much will this drive cost in gas?" />
     <meta property="og:description" content="Peso and litre estimates for Philippine roads, with carpool split." />
     <meta property="og:type" content="website" />
