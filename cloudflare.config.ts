@@ -11,7 +11,7 @@ export default defineConfig({
     previewUrls: false,
     env: {
       // Last good scraped fuel prices. Without a namespace id, `cf deploy` provisions one.
-      PRICES: bindings.kv(),
+      PRICES: bindings.kv({ id: "b690e9372a724c398bced49888259f4c" }),
       // Live traffic for "Find distance". The value is a secret set in the Cloudflare dashboard (see README).
       TOMTOM_KEY: bindings.secret(),
     },
