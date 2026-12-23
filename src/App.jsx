@@ -150,7 +150,7 @@ export default function App() {
             <Field className="mt-4" label="Price per litre" name="price" value={input.price} onChange={set} prefix="₱" error={errors.price} hint={fuel ? undefined : "Using your price. Tap a fuel above to go back to the average."} />
           </Section>
 
-          <Section step={3} title="Enter your car's km per litre" note="Your trip computer shows this. Not sure? Look up your model below.">
+          <Section step={3} title="Enter your vehicle's km per litre" note="Your trip computer shows this. Not sure? Look up your model below.">
             <Field label="Fuel economy in the city" name="economy" value={input.economy} onChange={set} suffix="km/L" error={errors.economy} />
             <div className="mt-3 mb-4">
               <CarProfiles
@@ -161,7 +161,7 @@ export default function App() {
                 onDelete={(name) => setCars((prev) => prev.filter((x) => x.name !== name))}
               />
             </div>
-            <Disclosure title="Look up my car model">
+            <Disclosure title="Look up my car or motorcycle">
               <CarLookup prices={prices} onApply={apply} />
             </Disclosure>
             <Disclosure title="Measure it with two full tanks">

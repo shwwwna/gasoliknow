@@ -41,8 +41,14 @@ describe("cars.json", () => {
     for (const c of cars) {
       expect(["gasoline", "diesel"]).toContain(c.fuel);
       expect(c.city).toBeGreaterThan(5);
-      expect(c.highway).toBeGreaterThan(c.city);
-      expect(c.highway).toBeLessThan(30);
+      if (c.type === "motorcycle") {
+        // One tested figure, stored for both.
+        expect(c.highway).toBe(c.city);
+        expect(c.city).toBeLessThan(70);
+      } else {
+        expect(c.highway).toBeGreaterThan(c.city);
+        expect(c.highway).toBeLessThan(30);
+      }
       expect(c.url).toMatch(/^https:\/\//);
     }
   });
