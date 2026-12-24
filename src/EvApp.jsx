@@ -9,6 +9,7 @@ import RadioKeys from "./components/RadioKeys.jsx";
 import RateChips from "./components/RateChips.jsx";
 import TripCost from "./components/TripCost.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
+import MadeBy from "./components/MadeBy.jsx";
 import Regular from "./components/Regular.jsx";
 import EvSources from "./components/EvSources.jsx";
 import Disclosure, { Toggle } from "./components/Disclosure.jsx";
@@ -228,6 +229,7 @@ export default function EvApp() {
             <ThemeToggle />
           </div>
           <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Map by OpenFreeMap © OpenMapTiles. Traffic time, when available, © TomTom. Your settings stay in this browser.</p>
+          <MadeBy />
         </div>
       </footer>
     </div>

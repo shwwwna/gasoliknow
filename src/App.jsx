@@ -8,6 +8,7 @@ import CarProfiles from "./components/CarProfiles.jsx";
 import PriceChips from "./components/PriceChips.jsx";
 import TripCost from "./components/TripCost.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
+import MadeBy from "./components/MadeBy.jsx";
 import Regular from "./components/Regular.jsx";
 import Sources from "./components/Sources.jsx";
 import Disclosure, { Toggle } from "./components/Disclosure.jsx";
@@ -169,6 +170,7 @@ export default function App() {
             <ThemeToggle />
           </div>
           <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Map by OpenFreeMap © OpenMapTiles. Live traffic, when available, © TomTom. Your settings stay in this browser.</p>
+          <MadeBy />
         </div>
       </footer>
     </div>
