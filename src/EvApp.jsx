@@ -5,6 +5,7 @@ import Section, { StepTitle } from "./components/Section.jsx";
 import Field from "./components/Field.jsx";
 import RouteFinder from "./components/RouteFinder.jsx";
 import CarProfiles from "./components/CarProfiles.jsx";
+import RadioKeys from "./components/RadioKeys.jsx";
 import RateChips from "./components/RateChips.jsx";
 import TripCost from "./components/TripCost.jsx";
 import ThemeToggle from "./components/ThemeToggle.jsx";
@@ -100,13 +101,7 @@ export default function EvApp() {
       <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 -mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="card divide-y divide-line lg:col-start-1 lg:row-start-1">
           <Section step={1} title="Choose your vehicle">
-            <div role="group" aria-label="Vehicle" className="grid grid-cols-2 gap-3">
-              {Object.entries(VEHICLES).map(([key, v]) => (
-                <button key={key} type="button" onClick={() => choose(key)} aria-pressed={vehicle === key} className="key px-4 py-3 text-lg">
-                  {v.label}
-                </button>
-              ))}
-            </div>
+            <RadioKeys label="Vehicle" options={Object.entries(VEHICLES).map(([key, v]) => [key, v.label])} value={vehicle} onChange={choose} keyClass="px-4 py-3 text-lg" />
           </Section>
 
           <Section step={2} title="Enter your trip" note="Search for two places, or type the distance yourself.">

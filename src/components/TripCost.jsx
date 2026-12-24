@@ -1,5 +1,5 @@
-import { useId } from "react";
 import Digits from "./Digits.jsx";
+import RadioKeys from "./RadioKeys.jsx";
 import Stepper from "./Stepper.jsx";
 import { useRollingNumber } from "../lib/useRollingNumber.js";
 import { formatNumber, formatPeso } from "../lib/format.js";
@@ -29,24 +29,21 @@ function Window({ label, text, value, size, peso, live }) {
 
 /** The answer, laid out like the face of a fuel pump: pesos, litres, price per litre. `trip.litres` is kWh on the electric page. */
 export default function TripCost({ trip, way, onWay, price, people, peopleError, onChange, onShare, shareLabel, energy = FUEL }) {
-  const wayName = useId();
   const total = useRollingNumber(trip?.total ?? null);
   const litres = useRollingNumber(trip?.litres ?? null);
   const show = (v) => (trip && v !== null ? formatNumber(v) : "--");
   return (
     <section id="results" aria-label="Trip cost" className="pump scroll-mt-4 rounded-2xl p-4 sm:p-5">
       <h2 className="mb-3 text-lg font-bold">Your cost</h2>
-      <div role="radiogroup" aria-label="Trip type" className="grid grid-cols-2 gap-3">
-        {[
+      <RadioKeys
+        label="Trip type"
+        options={[
           ["round", "Round trip"],
           ["one", "One way"],
-        ].map(([key, label]) => (
-          <label key={key} className="key relative grid min-h-11 place-items-center">
-            <input type="radio" name={wayName} value={key} checked={way === key} onChange={() => onWay(key)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
-            {label}
-          </label>
-        ))}
-      </div>
+        ]}
+        value={way}
+        onChange={onWay}
+      />
 
       <dl className="plate mt-4 space-y-2.5 p-3 sm:p-3.5">
         <Window label="Total" text={show(total)} value={trip ? formatPeso(trip.total) : "No total yet"} size="h-11.5" peso live />
