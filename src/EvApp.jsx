@@ -17,7 +17,7 @@ import ChargeCheck from "./components/ChargeCheck.jsx";
 import BatteryLabel from "./components/BatteryLabel.jsx";
 import Budget from "./components/Budget.jsx";
 import { toNumber, tripView } from "./lib/calc.js";
-import { DEFAULT_SPECS, DEFAULT_TRIP, ETRIKE_LOSS, RATES, VEHICLES, atSocket, computeEvTrip, decodeEv, encodeEv, inputFor, validateEv, withoutHighway } from "./lib/ev.js";
+import { DEFAULT_SPECS, DEFAULT_TRIP, ETRIKE_LOSS, RATES, VEHICLES, atSocket, computeEvTrip, decodeEv, encodeEv, inputFor, validateEv, withHighway, withoutHighway } from "./lib/ev.js";
 import { POWER } from "./lib/energy.js";
 import { read, save } from "./lib/storage.js";
 import { useShare } from "./lib/useShare.js";
@@ -78,7 +78,9 @@ export default function EvApp() {
 
   function choose(next) {
     setVehicle(next);
-    if (next === "etrike") setTyped(withoutHighway);
+    const trip = next === "etrike" ? withoutHighway(typed) : withHighway(typed);
+    setTyped(trip);
+    if (toNumber(trip.distanceHighway) > 0) setMoreOpen(true);
   }
 
   function applyRoute({ km, highwayKm }) {

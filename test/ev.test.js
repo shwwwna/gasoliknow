@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import evs from "../src/data/evs.json";
-import { DEFAULT_SPECS, DEFAULT_TRIP, RATES, VEHICLES, atSocket, batteryEconomy, computeEvTrip, decodeEv, encodeEv, inputFor, specOf, validateEv, withoutHighway } from "../src/lib/ev.js";
+import { DEFAULT_SPECS, DEFAULT_TRIP, RATES, VEHICLES, atSocket, batteryEconomy, computeEvTrip, decodeEv, encodeEv, inputFor, specOf, validateEv, withHighway, withoutHighway } from "../src/lib/ev.js";
 import { budgetRange } from "../src/lib/economy.js";
 
 const trip = { ...DEFAULT_TRIP, distance: "90", price: "15" };
@@ -41,9 +41,28 @@ describe("validateEv", () => {
 });
 
 it("withoutHighway moves highway km into the distance", () => {
-  expect(withoutHighway({ distance: "10.2", distanceHighway: "20.1" })).toEqual({ distance: "30.3", distanceHighway: "" });
+  expect(withoutHighway({ distance: "10.2", distanceHighway: "20.1" })).toMatchObject({ distance: "30.3", distanceHighway: "" });
   const same = { distance: "10", distanceHighway: "" };
   expect(withoutHighway(same)).toBe(same);
+});
+
+describe("withHighway", () => {
+  const before = { ...DEFAULT_TRIP, distance: "10.2", distanceHighway: "20.1" };
+  it("brings back the split", () => {
+    expect(withHighway(withoutHighway(before))).toEqual(before);
+  });
+  it("keeps a distance entered since, and forgets the old split", () => {
+    expect(withHighway({ ...withoutHighway(before), distance: "12" })).toEqual({ ...before, distance: "12", distanceHighway: "" });
+  });
+  it("leaves a trip without a split alone", () => {
+    expect(withHighway(DEFAULT_TRIP)).toEqual(DEFAULT_TRIP);
+  });
+  it("keeps the split out of share links", () => {
+    const merged = withoutHighway(before);
+    const link = decodeEv(`?${encodeEv("etrike", inputFor("etrike", merged, DEFAULT_SPECS.etrike))}`);
+    expect(link.trip).not.toHaveProperty("split");
+    expect(link.trip.distance).toBe("30.3");
+  });
 });
 
 it("budget counts km at the socket, and shows none while the loss is invalid", () => {

@@ -37,11 +37,17 @@ export function inputFor(vehicle, trip, spec) {
   return vehicle === "etrike" ? { ...input, distanceHighway: "", economyHighway: "", tolls: "" } : input;
 }
 
-/** All the km on one figure, for a vehicle with no separate highway part. */
+/** All the km on one figure, for a vehicle with no separate highway part. `split` remembers the two parts for withHighway. */
 export function withoutHighway(trip) {
   const highway = toNumber(trip.distanceHighway);
   if (!highway) return trip;
-  return { ...trip, distance: String(Math.round(((toNumber(trip.distance) ?? 0) + highway) * 10) / 10), distanceHighway: "" };
+  const total = String(Math.round(((toNumber(trip.distance) ?? 0) + highway) * 10) / 10);
+  return { ...trip, distance: total, distanceHighway: "", split: { total, distance: trip.distance, distanceHighway: trip.distanceHighway } };
+}
+
+/** Undoes withoutHighway, unless the distance has changed since: the old parts wouldn't add up to it. */
+export function withHighway({ split, ...trip }) {
+  return split && split.total === trip.distance ? { ...trip, distance: split.distance, distanceHighway: split.distanceHighway } : trip;
 }
 
 export function validateEv(input) {
