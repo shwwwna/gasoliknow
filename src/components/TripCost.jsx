@@ -1,4 +1,5 @@
 import Digits from "./Digits.jsx";
+import RadioKeys from "./RadioKeys.jsx";
 import Stepper from "./Stepper.jsx";
 import { useRollingNumber } from "../lib/useRollingNumber.js";
 import { formatNumber, formatPeso } from "../lib/format.js";
@@ -14,14 +15,14 @@ function Line({ label, value }) {
 }
 
 /** One LCD window in the faceplate, with its label printed beside it. Long numbers shrink to fit the glass. */
-function Window({ label, text, size, peso }) {
+function Window({ label, text, value, size, peso, live }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)_4.25rem] items-center gap-3">
-      <div className="lcd flex items-center gap-2 px-3 py-2.5">
-        {peso && <span className="text-xl leading-none font-bold">₱</span>}
-        <Digits text={text} className={`min-w-0 flex-1 ${size}`} />
-      </div>
-      <p className="text-sm leading-tight font-semibold text-plate-label">{label}</p>
+      <dt className="order-last text-sm leading-tight font-semibold text-plate-label">{label}</dt>
+      <dd className="lcd flex items-center gap-2 overflow-hidden px-3 py-3">
+        {peso && <span className="trim-both text-xl leading-none font-bold select-none" aria-hidden>₱</span>}
+        <Digits text={text} label={value} live={live} className={`min-w-0 flex-1 ${size}`} />
+      </dd>
     </div>
   );
 }
@@ -34,32 +35,21 @@ export default function TripCost({ trip, way, onWay, price, people, peopleError,
   return (
     <section id="results" aria-label="Trip cost" className="pump scroll-mt-4 rounded-2xl p-4 sm:p-5">
       <h2 className="mb-3 text-lg font-bold">Your cost</h2>
-      <div role="group" aria-label="Trip type" className="grid grid-cols-2 gap-3">
-        {[
+      <RadioKeys
+        label="Trip type"
+        options={[
           ["round", "Round trip"],
           ["one", "One way"],
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            aria-pressed={way === key}
-            onClick={() => onWay(key)}
-            className="key"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+        ]}
+        value={way}
+        onChange={onWay}
+      />
 
-      <div className="plate mt-4 space-y-2.5 p-3 sm:p-3.5" aria-hidden>
-        <Window label="Total" text={show(total)} size="h-13" peso />
-        <Window label={energy.amount} text={show(litres)} size="h-8" />
-        <Window label={`Price per ${energy.one}`} text={show(price)} size="h-8" peso />
-      </div>
-      <p className="sr-only" aria-live="polite">
-        {trip ? `${formatPeso(trip.total)} ${way === "round" ? "round trip" : "one way"}` : "No total yet"}
-      </p>
-      <p className="sr-only">{trip ? `${formatNumber(trip.litres)} ${energy.many} at ${formatPeso(price)} per ${energy.one}` : ""}</p>
+      <dl className="plate mt-4 space-y-2.5 p-3 sm:p-3.5">
+        <Window label="Total" text={show(total)} value={trip ? formatPeso(trip.total) : "No total yet"} size="h-11.5" peso live />
+        <Window label={energy.amount} text={show(litres)} value={trip ? formatNumber(trip.litres) : "–"} size="h-7" />
+        <Window label={`Price per ${energy.one}`} text={show(price)} value={trip ? formatPeso(price) : "–"} size="h-7" peso />
+      </dl>
 
       {trip ? (
         <dl className="mt-4 space-y-1">
@@ -75,12 +65,9 @@ export default function TripCost({ trip, way, onWay, price, people, peopleError,
       <div className="mt-4 border-t border-line pt-4">
         <Stepper label="People sharing" name="people" value={people} onChange={onChange} min={1} error={peopleError} />
         {trip?.people > 1 && (
-          <>
-            <div className="plate mt-4 p-3 sm:p-3.5" aria-hidden>
-              <Window label="Each person pays" text={formatNumber(trip.total / trip.people)} size="h-9" peso />
-            </div>
-            <p className="sr-only">Each person pays {formatPeso(trip.total / trip.people)}</p>
-          </>
+          <dl className="plate mt-4 p-3 sm:p-3.5">
+            <Window label="Each person pays" text={formatNumber(trip.total / trip.people)} value={formatPeso(trip.total / trip.people)} size="h-8" peso />
+          </dl>
         )}
       </div>
 

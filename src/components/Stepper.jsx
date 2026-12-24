@@ -6,7 +6,7 @@ export default function Stepper({ label, name, value, onChange, min, max = Infin
   const id = useId();
   const current = toNumber(value);
   const step = (by) => onChange(name, String(Math.min(max, Math.max(min, Math.round(current ?? min) + by))));
-  const btn = "w-11 shrink-0 text-2xl leading-none font-semibold disabled:opacity-40 enabled:hover:bg-tint";
+  const btn = "w-11 pt-[0.2em] shrink-0 text-2xl leading-none font-semibold disabled:opacity-40 enabled:hover:bg-tint";
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
@@ -28,7 +28,7 @@ export default function Stepper({ label, name, value, onChange, min, max = Infin
             onFocus={(e) => e.target.select()}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="w-12 border-x border-line bg-transparent text-center text-lg font-bold tabular-nums focus-visible:-outline-offset-3"
+            className="w-12 pt-[0.2em] border-x border-line bg-transparent text-center text-lg font-bold tabular-nums focus-visible:-outline-offset-3"
           />
           <button type="button" className={`${btn} focus-visible:-outline-offset-3`} onClick={() => step(1)} disabled={current !== null && current >= max} aria-label={`${label}: one more`}>
             +

@@ -79,6 +79,18 @@
   --color-plate-label: #e9edf0;
 }
 
+/* Cut the space above capitals and below the baseline, so figures centre by what you see.
+   Browsers without text-box keep the normal line box. */
+@utility trim-both {
+  text-box: trim-both cap alphabetic;
+}
+@utility trim-top {
+  text-box: trim-start cap alphabetic;
+}
+@utility trim-bottom {
+  text-box: trim-end cap alphabetic;
+}
+
 summary::-webkit-details-marker {
   display: none;
 }
@@ -109,6 +121,7 @@ summary::-webkit-details-marker {
     cursor: not-allowed;
   }
   button:not(:disabled):active,
+  label.key:active,
   summary:active,
   a[href]:active {
     translate: 0 1px;
@@ -211,15 +224,23 @@ summary::-webkit-details-marker {
     filter: brightness(1.06);
   }
   .key:active:not(:disabled),
-  .key[aria-pressed="true"] {
+  .key[aria-pressed="true"],
+  .key:has(:checked) {
     box-shadow:
       inset 0 2px 4px rgb(0 0 0 / 0.4),
       0 1px 0 rgb(255 255 255 / 0.18);
   }
   .key[aria-pressed="true"],
-  .key[aria-pressed="true"]:hover {
+  .key[aria-pressed="true"]:hover,
+  .key:has(:checked),
+  .key:has(:checked):hover {
     background: radial-gradient(90% 140% at 50% 40%, var(--lit), var(--action) 75%) var(--action);
     color: var(--on-action);
+  }
+  /* A key wrapping a hidden radio shows the radio's focus ring. */
+  .key:has(:focus-visible) {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
   .control {
     min-height: 2.875rem;

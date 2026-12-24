@@ -4,7 +4,7 @@ export function StepTitle({ step, title, note }) {
     <span className="flex items-center gap-3.5">
       <span className="step">
         <span className="sr-only">Step </span>
-        {step}
+        <span className="trim-both">{step}</span>
         <span className="sr-only">: </span>
       </span>
       <span>
