@@ -13,10 +13,10 @@ export default function RateChips({ places, place, onPick }) {
             type="button"
             onClick={() => onPick(key)}
             aria-pressed={place === key}
-            className={`key flex items-center justify-between gap-3 px-4 py-2.5 text-left ${places.length > 1 ? "sm:block sm:py-3" : ""}`}
+            className={`key flex items-center justify-between gap-3 px-4 py-4 text-left ${places.length > 1 ? "sm:block" : ""}`}
           >
-            <span className="block">{RATES[key].label}</span>
-            <span className="block text-3xl leading-tight font-extrabold tracking-tight tabular-nums">{formatPeso(RATES[key].price)}</span>
+            <span className={`block trim-both ${places.length > 1 ? "sm:trim-top" : ""}`}>{RATES[key].label}</span>
+            <span className={`block trim-both text-3xl leading-tight font-extrabold tracking-tight tabular-nums ${places.length > 1 ? "sm:trim-bottom" : ""}`}>{formatPeso(RATES[key].price)}</span>
           </button>
         ))}
       </div>

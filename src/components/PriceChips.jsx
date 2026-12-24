@@ -13,10 +13,10 @@ export default function PriceChips({ data, fuel, onPick }) {
             type="button"
             onClick={() => onPick(key)}
             aria-pressed={fuel === key}
-            className="key px-4 py-3 text-left"
+            className="key px-4 py-4 text-left"
           >
-            <span className="block">{FUELS[key]}</span>
-            <span className="block text-3xl leading-tight font-extrabold tracking-tight tabular-nums">{formatPeso(price)}</span>
+            <span className="trim-top block">{FUELS[key]}</span>
+            <span className="trim-bottom block text-3xl leading-tight font-extrabold tracking-tight tabular-nums">{formatPeso(price)}</span>
           </button>
         ))}
       </div>
