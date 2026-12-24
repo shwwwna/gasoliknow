@@ -1,9 +1,8 @@
-import { useId, useRef, useState } from "react";
-import { geocode, drivingRoute, googleMapsUrl } from "../lib/route.js";
+import { useEffect, useId, useRef, useState } from "react";
+import PlaceField from "./PlaceField.jsx";
+import RouteMap from "./RouteMap.jsx";
+import { MAX_STOPS, distinct, geocode, drivingRoute, googleMapsUrl } from "../lib/route.js";
 import { formatNumber } from "../lib/format.js";
-
-/** Places with the same label can't be told apart in a list, so keep the best match of each. */
-const distinct = (places) => places.filter((p, i) => places.findIndex((q) => q.label === p.label) === i);
 
 /** Lets the user correct the place we matched, when the search found several. */
 function Match({ label, places, index, onPick }) {
@@ -26,8 +25,20 @@ function Match({ label, places, index, onPick }) {
   );
 }
 
+let lastKey = 0;
+const blank = () => ({ key: ++lastKey, text: "", place: null });
+
+/** A picked suggestion is exact. Typed text is searched, and may match several places. */
+async function resolve({ text, place }, signal) {
+  const found = place ? [place] : distinct(await geocode(text, signal));
+  if (!found.length) throw new Error(`Couldn't find "${text}". Try adding the city.`);
+  return { places: found, index: 0 };
+}
+
+const matchLabel = (i, count) => (i === 0 ? "Starting from" : i === count - 1 ? "Going to" : count === 3 ? "Stopping at" : `Stop ${i}`);
+
 /**
- * Look up the one-way drive between two places and pass its km, expressway km and traffic delay up.
+ * Look up the one-way drive between two places, with stops if any, and pass its km, expressway km and traffic delay up.
  * `tolls` follows the expressway km, and `noTraffic` the minutes when there is no live traffic.
  */
 export default function RouteFinder({
@@ -35,21 +46,44 @@ export default function RouteFinder({
   tolls = " (tolls not included)",
   noTraffic = " without traffic. Live traffic isn't available, so add minutes stuck in traffic under step 4.",
 }) {
-  const id = useId();
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  // In driving order: start, any stops, destination.
+  const [entries, setEntries] = useState(() => [blank(), blank()]);
   const [state, setState] = useState({ status: "idle" });
   const abort = useRef(null);
-  const fromRef = useRef(null);
-  const toRef = useRef(null);
+  const inputs = useRef(new Map());
+  const focusNext = useRef(null);
   const loading = state.status === "loading";
+  const last = entries.length - 1;
+  const hasStops = entries.length > 2;
+  const filled = entries.filter((e) => e.text.trim());
+
+  // A new stop's box exists only after the render that adds it.
+  useEffect(() => {
+    if (focusNext.current === null) return;
+    inputs.current.get(focusNext.current)?.focus();
+    focusNext.current = null;
+  }, [entries]);
+
+  function addStop() {
+    const stop = blank();
+    focusNext.current = stop.key;
+    setEntries((list) => [...list.slice(0, -1), stop, list.at(-1)]);
+  }
+  function removeStop(key) {
+    setEntries((list) => list.filter((e) => e.key !== key));
+    // The button just pressed is gone, so keep keyboard focus nearby.
+    inputs.current.get(entries[last].key)?.focus();
+  }
+  const change = (key, value) => setEntries((list) => list.map((e) => (e.key === key ? { key, ...value } : e)));
 
   async function run(work) {
     abort.current?.abort();
     const ctrl = (abort.current = new AbortController());
     setState((s) => ({ ...s, status: "loading" }));
     try {
-      const next = await work(ctrl.signal);
+      const matches = await work(ctrl.signal);
+      const places = matches.map((m) => m.places[m.index]);
+      const next = { matches, places, ...(await drivingRoute(places, ctrl.signal)) };
       setState({ status: "done", ...next });
       onRoute(next);
     } catch (err) {
@@ -59,38 +93,61 @@ export default function RouteFinder({
 
   function find(e) {
     e.preventDefault();
-    const missing = !from.trim() ? fromRef : !to.trim() ? toRef : null;
+    const missing = [entries[0], entries[last]].find((x) => !x.text.trim());
     if (missing) {
       abort.current?.abort();
-      setState({ status: "error", message: missing === fromRef ? "Enter a starting point." : "Enter a destination." });
-      missing.current.focus();
+      setState({ status: "error", message: missing === entries[0] ? "Enter a starting point." : "Enter a destination." });
+      inputs.current.get(missing.key)?.focus();
       return;
     }
-    run(async (signal) => {
-      const [a, b] = (await Promise.all([geocode(from, signal), geocode(to, signal)])).map(distinct);
-      if (!a.length) throw new Error(`Couldn't find "${from}". Try adding the city.`);
-      if (!b.length) throw new Error(`Couldn't find "${to}". Try adding the city.`);
-      return { a, b, ia: 0, ib: 0, ...(await drivingRoute(a[0], b[0], signal)) };
-    });
+    // Stops left empty are skipped.
+    run((signal) => Promise.all(filled.map((x) => resolve(x, signal))));
   }
 
-  const rematch = (ia, ib) => run(async (signal) => ({ a: state.a, b: state.b, ia, ib, ...(await drivingRoute(state.a[ia], state.b[ib], signal)) }));
+  const rematch = (at, index) => run(async () => state.matches.map((m, i) => (i === at ? { ...m, index } : m)));
+
+  const addStopControl =
+    entries.length - 2 < MAX_STOPS ? (
+      <button type="button" onClick={addStop} className={`key justify-self-start px-4 ${hasStops ? "" : "mt-3"}`}>
+        {hasStops ? "Add another stop" : "Add a stop"}
+      </button>
+    ) : (
+      <p className="note">That's the most stops one route can have.</p>
+    );
 
   return (
     <form onSubmit={find} aria-label="Find route distance">
-      <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <div>
-          <label htmlFor={`${id}-from`} className="label">From</label>
-          <input ref={fromRef} id={`${id}-from`} className="control" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="e.g. Cubao" autoComplete="off" enterKeyHint="next" />
-        </div>
-        <div>
-          <label htmlFor={`${id}-to`} className="label">To</label>
-          <input ref={toRef} id={`${id}-to`} className="control" value={to} onChange={(e) => setTo(e.target.value)} placeholder="e.g. Makati" autoComplete="off" enterKeyHint="search" />
-        </div>
+      <div className={`grid gap-3 ${hasStops ? "" : "sm:grid-cols-[1fr_1fr_auto] sm:items-end"}`}>
+        {entries.map((entry, i) => {
+          const stop = i > 0 && i < last;
+          const label = i === 0 ? "From" : stop ? `Stop ${i}` : "To";
+          return (
+            <div key={entry.key} className="flex items-end gap-2">
+              <PlaceField
+                label={label}
+                value={entry}
+                onChange={(value) => change(entry.key, value)}
+                inputRef={(el) => {
+                  if (el) inputs.current.set(entry.key, el);
+                  else inputs.current.delete(entry.key);
+                }}
+                placeholder={i === 0 ? "e.g. Cubao" : stop ? "e.g. SM North EDSA" : "e.g. Makati"}
+                enterKeyHint={i === last ? "search" : "next"}
+              />
+              {stop && (
+                <button type="button" onClick={() => removeStop(entry.key)} aria-label={`Remove stop ${i}`} className="key h-[2.875rem] px-3">
+                  Remove
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {hasStops && addStopControl}
         <button type="submit" disabled={loading} className="btn h-[2.875rem] disabled:opacity-70">
           {loading ? "Finding…" : "Find distance"}
         </button>
       </div>
+      {!hasStops && addStopControl}
       <div aria-live="polite">
         {state.status === "error" && <p className="mt-2 text-sm font-semibold text-danger">{state.message}</p>}
         {state.status === "done" && (
@@ -100,18 +157,21 @@ export default function RouteFinder({
             {state.delayMinutes === null
               ? noTraffic
               : `, ${Math.round(state.delayMinutes)} min of that from traffic right now.`}
+            {state.places.length > 2 && " A round trip makes the same stops on the way back."}
           </p>
         )}
       </div>
-      {state.a && state.status !== "error" && (
+      {state.line?.length > 0 && state.status !== "error" && <RouteMap line={state.line} places={state.places} />}
+      {state.matches && state.status !== "error" && (
         <div className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
-          <Match label="Starting from" places={state.a} index={state.ia} onPick={(i) => rematch(i, state.ib)} />
-          <Match label="Going to" places={state.b} index={state.ib} onPick={(i) => rematch(state.ia, i)} />
+          {state.matches.map((m, i) => (
+            <Match key={i} label={matchLabel(i, state.matches.length)} places={m.places} index={m.index} onPick={(index) => rematch(i, index)} />
+          ))}
         </div>
       )}
-      {from.trim() && to.trim() && (state.status === "done" || state.status === "error") && (
+      {entries[0].text.trim() && entries[last].text.trim() && (state.status === "done" || state.status === "error") && (
         <p className="mt-3 text-sm">
-          <a className="link" href={googleMapsUrl(from, to)} target="_blank" rel="noreferrer">
+          <a className="link" href={googleMapsUrl(filled.map((e) => e.text))} target="_blank" rel="noreferrer">
             Check on Google Maps
           </a>
         </p>

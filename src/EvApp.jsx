@@ -104,7 +104,7 @@ export default function EvApp() {
             <RadioKeys label="Vehicle" options={Object.entries(VEHICLES).map(([key, v]) => [key, v.label])} value={vehicle} onChange={choose} keyClass="px-4 py-3 text-lg" />
           </Section>
 
-          <Section step={2} title="Enter your trip" note="Search for two places, or type the distance yourself.">
+          <Section step={2} title="Enter your trip" note="Search for your places, or type the distance yourself.">
             {!car && (
               <p className="note mb-4">
                 The search gives a car's route. The LTO bars e-trikes from national roads such as EDSA, C5 and Roxas Boulevard (
@@ -227,7 +227,7 @@ export default function EvApp() {
           <div className="mt-6 -ml-3">
             <ThemeToggle />
           </div>
-          <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Traffic time, when available, © TomTom. Your settings stay in this browser.</p>
+          <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Map by OpenFreeMap © OpenMapTiles. Traffic time, when available, © TomTom. Your settings stay in this browser.</p>
         </div>
       </footer>
     </div>
