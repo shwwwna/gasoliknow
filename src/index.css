@@ -259,6 +259,48 @@ summary::-webkit-details-marker {
     outline: 3px solid var(--accent);
     outline-offset: -1px;
   }
+  .suggestions {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 0.25rem);
+    z-index: 20;
+    max-height: 20rem;
+    overflow-y: auto;
+    border: 1px solid var(--edge);
+    border-radius: 0.5rem;
+    background: var(--panel);
+    box-shadow: 0 12px 24px -10px rgb(0 0 0 / 0.5);
+  }
+  .suggestions[hidden] {
+    display: none;
+  }
+  .suggestions > li {
+    display: flex;
+    min-height: 2.75rem;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  .suggestions > li:hover {
+    background: var(--tint);
+  }
+  .suggestions > li[aria-selected="true"] {
+    background: var(--tint);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .map-pin {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    aspect-ratio: 1;
+    border: 2px solid var(--panel);
+    border-radius: 50%;
+    background: var(--ink);
+    font-weight: 800;
+    color: var(--panel);
+  }
   .label {
     display: block;
     margin-bottom: 0.25rem;
@@ -295,4 +337,33 @@ summary::-webkit-details-marker {
     line-height: 1.45;
     color: var(--muted);
   }
+}
+
+/* MapLibre's stylesheet has no layer, so overrides of it can't be in one either. */
+.maplibregl-map {
+  font-family: inherit;
+}
+.maplibregl-map .maplibregl-ctrl-group:not(:empty) {
+  background: var(--panel);
+}
+.maplibregl-map .maplibregl-ctrl-group button.maplibregl-ctrl-zoom-in,
+.maplibregl-map .maplibregl-ctrl-group button.maplibregl-ctrl-zoom-out {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+:root[data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: var(--panel);
+  color: var(--ink);
+}
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+.maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+  min-height: 0;
+}
+:root[data-theme="dark"] .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }

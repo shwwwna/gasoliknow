@@ -96,7 +96,7 @@ export default function App() {
 
       <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 -mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="card divide-y divide-line lg:col-start-1 lg:row-start-1">
-          <Section step={1} title="Enter your trip" note="Search for two places, or type the distance yourself.">
+          <Section step={1} title="Enter your trip" note="Search for your places, or type the distance yourself.">
             <RouteFinder onRoute={applyRoute} />
             <Field
               className="mt-5"
@@ -168,7 +168,7 @@ export default function App() {
           <div className="mt-6 -ml-3">
             <ThemeToggle />
           </div>
-          <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Live traffic, when available, © TomTom. Your settings stay in this browser.</p>
+          <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Map by OpenFreeMap © OpenMapTiles. Live traffic, when available, © TomTom. Your settings stay in this browser.</p>
         </div>
       </footer>
     </div>

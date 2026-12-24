@@ -8,7 +8,8 @@ The page at `/ev` does the same for electric cars and e-trikes, in pesos and kWh
 - Fuel economy estimate from car model, years in use and upkeep, or from motorcycle model
 - Full-tank-to-full-tank km/L check, and how far a peso budget goes
 - Carpool split per person
-- Route lookup that fills in city km, expressway km and, with a TomTom key, minutes lost to traffic
+- Route lookup, with up to 5 stops, that fills in city km, expressway km and, with a TomTom key, minutes lost to traffic
+- Place suggestions as you type, and the route on a map with its expressway part highlighted
 - Current fuel prices served by a Cloudflare Worker, with a bundled fallback
 - Saved cars and settings (stored in the browser), shareable links, dark mode
 
@@ -60,6 +61,8 @@ npm run deploy                   # vite build && cf deploy --prebuilt
 or if TomTom fails, it uses OSRM: distance and expressway km still fill in, but not traffic. Expressways are roads with an
 E-number (E1, E2...) or an expressway name in OpenStreetMap, or TomTom's motorway sections.
 
+Up to 5 stops can go between start and destination, driven in the order entered. A round trip counts them both ways.
+
 Traffic minutes are the travel time now minus the travel time with no traffic. The cost formula counts them as idling.
 
 To turn on live traffic:
@@ -68,6 +71,15 @@ To turn on live traffic:
 2. Local: put `TOMTOM_KEY=...` in `.dev.vars` (ignored by git).
 3. Production: add `TOMTOM_KEY` to the `gasoliknow` Worker in the Cloudflare dashboard, with type **Secret** (not Text), then
    deploy. `cloudflare.config.ts` already lists it.
+
+## Map
+
+The route is drawn with [MapLibre](https://maplibre.org) on [OpenFreeMap](https://openfreemap.org) tiles. Both are free, with
+no account, key or card. OpenFreeMap runs on donations and has no view limits, but no uptime guarantee either: if it is
+down, the page says the map couldn't load and the distance still fills in.
+
+`src/components/RouteMap.jsx` recolours its light and dark styles with the page's own colours. The map library is large, so it
+loads only once a route is found. Place suggestions come from Photon after 3 letters and a pause in typing.
 
 ## Fuel prices
 

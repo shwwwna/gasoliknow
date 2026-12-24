@@ -61,7 +61,21 @@ describe("worker /api/route", () => {
     const body = await (await worker.fetch(req(path), env, ctx())).json();
     expect(body).toMatchObject({ km: 2.3, minutes: 15, delayMinutes: 10 });
     expect(body.highwayKm).toBeCloseTo(1.112, 2);
+    expect(body.line).toEqual([
+      { highway: false, points: [[121, 14], [121, 14.01]] },
+      { highway: true, points: [[121, 14.01], [121, 14.02]] },
+    ]);
     expect(fetch.mock.calls[0][0]).toContain("/14,121:14.02,121/json?");
+  });
+  it("routes through stops, and refuses bad ones or more than 5", async () => {
+    const fetch = vi.fn(async () => Response.json({ routes: [route] }));
+    vi.stubGlobal("fetch", fetch);
+    const status = async (via) => (await worker.fetch(req(`${path}&via=${via}`), env, ctx())).status;
+    expect(await status("121.1,14.1;121.2,14.2")).toBe(200);
+    expect(fetch.mock.calls[0][0]).toContain("/14,121:14.1,121.1:14.2,121.2:14.02,121/json?");
+    expect(await status("121,14;2.35,48.85")).toBe(400);
+    expect(await status(Array(6).fill("121,14").join(";"))).toBe(400);
+    expect(fetch).toHaveBeenCalledOnce();
   });
   it("answers 503 without a key and 502 when TomTom fails", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 403 })));

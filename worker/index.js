@@ -1,5 +1,5 @@
 import fallback from "../src/data/prices.json";
-import { parsePoint, trafficRoute } from "./route.js";
+import { parsePoint, parseStops, trafficRoute } from "./route.js";
 import { scrapePrices } from "./scrape.js";
 
 const KV_KEY = "prices";
@@ -39,9 +39,10 @@ async function getRoute(url, env) {
   if (!env.TOMTOM_KEY) return fail(503, "Live traffic is not set up.");
   const from = parsePoint(url.searchParams.get("from"));
   const to = parsePoint(url.searchParams.get("to"));
-  if (!from || !to) return fail(400, "from and to must be lon,lat points in the Philippines.");
+  const stops = parseStops(url.searchParams.get("via"));
+  if (!from || !to || !stops) return fail(400, "from, to and up to 5 via points must be lon,lat in the Philippines.");
   try {
-    return json(await trafficRoute(from, to, env.TOMTOM_KEY), 300);
+    return json(await trafficRoute([from, ...stops, to], env.TOMTOM_KEY), 300);
   } catch (e) {
     console.warn("traffic route failed:", e.message);
     return fail(502, "Live traffic is unavailable.");
