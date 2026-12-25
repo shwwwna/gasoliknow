@@ -3,6 +3,7 @@ import { parsePoint, parseStops, trafficRoute } from "./route.js";
 import { scrapePrices } from "./scrape.js";
 
 const KV_KEY = "prices";
+const EV_HOST = "ev.bysnstudio.com";
 const STALE_MS = 2 * 24 * 60 * 60 * 1000;
 
 const json = (body, maxAge = 3600) =>
@@ -59,6 +60,10 @@ export default {
     if (url.pathname === "/api/route") {
       if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET" } });
       return getRoute(url, env);
+    }
+    // ev.bysnstudio.com serves the electric page at its root.
+    if (url.hostname === EV_HOST && url.pathname === "/") {
+      return env.ASSETS.fetch(new Request(new URL("/ev.html", url), request));
     }
     return env.ASSETS.fetch(request);
   },
