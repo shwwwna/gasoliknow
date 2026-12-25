@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="-850.336" y1="0.49605" x2="-849.336" y2="1.49605" gradientTransform="matrix(512 0 0 512 435372 -254)">
+    <stop offset="0" stop-color="#5DDC95"/>
+    <stop offset="0.5" stop-color="#27B567"/>
+    <stop offset="1" stop-color="#2F7F67"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="-850.18799" cy="0.54803" r="0.7" gradientTransform="matrix(512 0 0 512 435372 -254)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#5DDC95" stop-opacity="0.95"/>
+    <stop offset="1" stop-color="#5DDC95" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="pin" gradientUnits="userSpaceOnUse" x1="-848.54169" y1="0.74349" x2="-848.54169" y2="1.74349" gradientTransform="matrix(-288 0 0 -384 -244124 724)">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="1" stop-color="#E3FFD1"/>
+  </linearGradient>
+  <path fill="url(#bg)" d="M116,0h280c64.06503,0,116,51.93497,116,116v280c0,64.06503-51.93497,116-116,116H116C51.93497,512,0,460.06503,0,396V116C0,51.93497,51.93497,0,116,0z"/>
+  <path fill="url(#glow)" d="M116,0h280c64.06503,0,116,51.93497,116,116v280c0,64.06503-51.93497,116-116,116H116C51.93497,512,0,460.06503,0,396V116C0,51.93497,51.93497,0,116,0z"/>
+  <path opacity="0.22" fill="#11563F" d="M256,457.5c0,0,144-168,144-252s-64-132-144-132s-144,52-144,132C112,289.5,256,457.5,256,457.5z"/>
+  <path fill="url(#pin)" d="M256,438.5c0,0,144-168,144-252s-64-132-144-132s-144,52-144,132C112,270.5,256,438.5,256,438.5z"/>
+  <path opacity="0.54" fill="#11563F" d="M237.99545,265.5l8.97983-62.85872h-54.05852l72.01814-98.77798h8.97983l-8.97983,62.85871h54.14832L246.97528,265.5H237.99545z"/>
+</svg>
