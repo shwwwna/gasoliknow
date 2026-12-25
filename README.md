@@ -20,7 +20,7 @@ Configuration lives in [`cloudflare.config.ts`](cloudflare.config.ts) and is man
 
 ```
 index.html      gas page (src/main.jsx, src/App.jsx)
-ev.html         electric page at /ev (src/ev.jsx, src/EvApp.jsx)
+ev.html         electric page: ev.bysnstudio.com, or /ev locally (src/ev.jsx, src/EvApp.jsx)
 src/            React app
   lib/          pure logic: calc, share links, storage, route lookup, prices client
   components/   UI

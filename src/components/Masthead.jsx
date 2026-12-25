@@ -1,9 +1,11 @@
-// On ev.bysnstudio.com, "/" is the electric page, so Gas links to its own domain.
-const GAS_URL = window.location.hostname === "ev.bysnstudio.com" ? "https://gas.bysnstudio.com/" : "/";
+// Live, each page has its own domain. Locally they are / and /ev.
+const LIVE = window.location.hostname.endsWith(".bysnstudio.com");
+const GAS_URL = LIVE ? "https://gas.bysnstudio.com/" : "/";
+const EV_URL = LIVE ? "https://ev.bysnstudio.com/" : "/ev";
 
 const PAGES = [
   ["gas", GAS_URL, "Gas"],
-  ["ev", "/ev", "Electric"],
+  ["ev", EV_URL, "Electric"],
 ];
 
 export default function Masthead({ page, title, note }) {

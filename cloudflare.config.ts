@@ -6,7 +6,7 @@ export default defineConfig({
     compatibilityDate: "2026-12-01",
     entrypoint: "worker/index.js",
     observability: { enabled: true },
-    // Served only from the custom domain (gas.bysnstudio.com), set in the Cloudflare dashboard.
+    // Served only from the custom domain (gas.bysnstudio.com and ev.bysnstudio.com), set in the Cloudflare dashboard.
     workersDev: false,
     previewUrls: false,
     env: {
@@ -19,8 +19,8 @@ export default defineConfig({
     },
     assets: {
       notFoundHandling: "single-page-application",
-      // "/" goes through the Worker so ev.bysnstudio.com can serve the electric page there.
-      runWorkerFirst: ["/", "/api/*"],
+      // "/" and the /ev paths go through the Worker: ev.bysnstudio.com serves the electric page at "/", and /ev redirects there.
+      runWorkerFirst: ["/", "/ev", "/ev/", "/ev.html", "/api/*"],
     },
     // Refresh prices every 6 hours (minute 17 to avoid the top-of-hour rush).
     triggers: [triggers.scheduled({ schedule: "17 */6 * * *" })],

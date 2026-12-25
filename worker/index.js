@@ -3,7 +3,9 @@ import { parsePoint, parseStops, trafficRoute } from "./route.js";
 import { scrapePrices } from "./scrape.js";
 
 const KV_KEY = "prices";
+const GAS_HOST = "gas.bysnstudio.com";
 const EV_HOST = "ev.bysnstudio.com";
+const EV_PATHS = ["/ev", "/ev/", "/ev.html"];
 const STALE_MS = 2 * 24 * 60 * 60 * 1000;
 
 const json = (body, maxAge = 3600) =>
@@ -60,6 +62,10 @@ export default {
     if (url.pathname === "/api/route") {
       if (request.method !== "GET") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET" } });
       return getRoute(url, env);
+    }
+    // The electric page has one public address. The query is kept so old share links still work.
+    if ((url.hostname === GAS_HOST || url.hostname === EV_HOST) && EV_PATHS.includes(url.pathname)) {
+      return Response.redirect(`https://${EV_HOST}/${url.search}`, 301);
     }
     // ev.bysnstudio.com serves the electric page at its root.
     if (url.hostname === EV_HOST && url.pathname === "/") {
