@@ -1,5 +1,8 @@
+// On ev.bysnstudio.com, "/" is the electric page, so Gas links to its own domain.
+const GAS_URL = window.location.hostname === "ev.bysnstudio.com" ? "https://gas.bysnstudio.com/" : "/";
+
 const PAGES = [
-  ["gas", "/", "Gas"],
+  ["gas", GAS_URL, "Gas"],
   ["ev", "/ev", "Electric"],
 ];
 
