@@ -17,7 +17,8 @@ export default defineConfig({
     },
     assets: {
       notFoundHandling: "single-page-application",
-      runWorkerFirst: ["/api/*"],
+      // "/" goes through the Worker so ev.bysnstudio.com can serve the electric page there.
+      runWorkerFirst: ["/", "/api/*"],
     },
     // Refresh prices every 6 hours (minute 17 to avoid the top-of-hour rush).
     triggers: [triggers.scheduled({ schedule: "17 */6 * * *" })],

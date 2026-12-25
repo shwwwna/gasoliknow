@@ -63,7 +63,8 @@ export default {
     }
     // ev.bysnstudio.com serves the electric page at its root.
     if (url.hostname === EV_HOST && url.pathname === "/") {
-      return env.ASSETS.fetch(new Request(new URL("/ev.html", url), request));
+      // "/ev" (not "/ev.html"): asset serving redirects .html paths to their clean URL.
+      return env.ASSETS.fetch(new Request(new URL("/ev", url), request));
     }
     return env.ASSETS.fetch(request);
   },
