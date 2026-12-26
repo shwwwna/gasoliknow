@@ -99,7 +99,7 @@ export default function EvApp() {
     <div className="min-h-screen">
       <Masthead page="ev" title="How much will this drive cost to charge?" note="For electric cars and e-trikes. Your cost updates as you go." />
 
-      <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 -mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+      <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 -mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="card divide-y divide-line lg:col-start-1 lg:row-start-1">
           <Section step={1} title="Choose your vehicle">
             <RadioKeys label="Vehicle" options={Object.entries(VEHICLES).map(([key, v]) => [key, v.label])} value={vehicle} onChange={choose} keyClass="px-4 py-3 text-lg" />
@@ -223,7 +223,7 @@ export default function EvApp() {
       <CostBar trip={trip} way={way} />
 
       <footer className="border-t border-line">
-        <div className="mx-auto max-w-5xl px-4 pt-8 pb-28 lg:pb-10">
+        <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 lg:pb-10">
           <EvSources />
           <div className="mt-6 -ml-3">
             <ThemeToggle />

@@ -81,6 +81,25 @@ down, the page says the map couldn't load and the distance still fills in.
 `src/components/RouteMap.jsx` recolours its light and dark styles with the page's own colours. The map library is large, so it
 loads only once a route is found. Place suggestions come from Photon after 3 letters and a pause in typing.
 
+### Mapbox on the gas page
+
+With a Mapbox token, step 1 of the gas page becomes stacked From and To boxes over a Mapbox map (`TripPlanner.jsx`, `TripMap.jsx`),
+with suggestions from the Mapbox Search Box API. The route still comes from TomTom or OSRM. Without a token the gas page uses the
+search and map above, as the electric page always does.
+
+The map's look is [`src/data/map-theme.json`](src/data/map-theme.json): a Mapbox style whose colours are names like `@road`, plus a light and a dark
+palette that fill them in. Labels use the page's font, and petrol stations show as orange dots when zoomed in.
+
+1. Create a public token (`pk.`) in the [Mapbox console](https://console.mapbox.com) and limit it to the site's URLs.
+2. Local: put `VITE_MAPBOX_TOKEN=pk...` in `.env.local` (ignored by git) and restart `npm run dev`.
+3. Production: add a GitHub Actions repository **variable** named `VITE_MAPBOX_TOKEN`. It is read at build time.
+
+Ctrl-clicking the map (Command on a Mac) adds a stop, Alt-clicking a pin removes it, and rows drag by their letter to reorder.
+
+Mapbox doesn't list the Philippines among the countries its Search Box covers and lacks some districts, such as Cubao. Photon adds
+those, and answers alone when Mapbox finds nothing.
+Map loads and searches count towards the Mapbox account's free tier, and the map loads on every visit to the page.
+
 ## Fuel prices
 
 `worker/scrape.js` scrapes national average gasoline and diesel prices from the pages in `SOURCES`.

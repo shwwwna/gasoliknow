@@ -6,9 +6,9 @@ const PAUSE_MS = 300;
 
 /**
  * Place search box with suggestions (an ARIA combobox). `value` is { text, place }: place is the suggestion
- * picked, or null while the text is only typed.
+ * picked, or null while the text is only typed. `stacked` puts the label beside a borderless box, for rows that share one frame.
  */
-export default function PlaceField({ label, value, onChange, inputRef, ...input }) {
+export default function PlaceField({ label, value, onChange, inputRef, search: lookUp = geocode, stacked = false, ...input }) {
   const id = useId();
   const [places, setPlaces] = useState([]);
   const [open, setOpen] = useState(false);
@@ -34,7 +34,7 @@ export default function PlaceField({ label, value, onChange, inputRef, ...input 
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const found = distinct(await geocode(query, ctrl.signal));
+        const found = distinct(await lookUp(query, ctrl.signal));
         if (ctrl.signal.aborted) return;
         setPlaces(found);
         setActive(-1);
@@ -78,13 +78,13 @@ export default function PlaceField({ label, value, onChange, inputRef, ...input 
   }
 
   return (
-    <div className="relative min-w-0 flex-1">
-      <label htmlFor={id} className="label">{label}</label>
+    <div className={`relative min-w-0 flex-1 ${stacked ? "flex items-center gap-2" : ""}`}>
+      <label htmlFor={id} className={stacked ? "w-14 shrink-0 font-semibold" : "label"}>{label}</label>
       <input
         {...input}
         ref={inputRef}
         id={id}
-        className="control"
+        className={`control ${stacked ? "border-transparent! bg-transparent! px-2!" : ""}`}
         value={value.text}
         onChange={(e) => type(e.target.value)}
         onKeyDown={onKeyDown}

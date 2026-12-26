@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 // MapLibre looks for its worker beside its own file, which bundling moves, so Vite builds it and hands over the address.
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+import RouteLegend from "./RouteLegend.jsx";
+import { FIT, boundsOf, cssColor, pin, pinLetter, toGeoJson } from "../lib/map.js";
 import { currentTheme } from "../lib/theme.js";
 
-const cssColor = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const styleUrl = () => `https://tiles.openfreemap.org/styles/${currentTheme() === "dark" ? "dark" : "positron"}`;
 
 /** Recolour the plain OpenFreeMap style with the page's own colours, so the map belongs to the page in both themes. */
@@ -18,24 +19,7 @@ function tint(map) {
   }
 }
 
-const toGeoJson = (line) => ({
-  type: "FeatureCollection",
-  features: line.map(({ highway, points }) => ({
-    type: "Feature",
-    properties: { highway },
-    geometry: { type: "LineString", coordinates: points },
-  })),
-});
-
-function boundsOf(line) {
-  const points = line.flatMap((s) => s.points);
-  const [lons, lats] = [0, 1].map((i) => points.map((p) => p[i]));
-  const min = (a) => a.reduce((x, y) => Math.min(x, y));
-  const max = (a) => a.reduce((x, y) => Math.max(x, y));
-  return [[min(lons), min(lats)], [max(lons), max(lats)]];
-}
-/** The extra room at the bottom keeps the last pin clear of the map credits. */
-const FIT = { padding: { top: 44, right: 44, bottom: 76, left: 44 }, maxZoom: 15 };
+const pointsOf = (line) => line.flatMap((s) => s.points);
 
 /** Draw the route over every road and under the place names. Colours are page tokens too, so the expressway turns green on /ev. */
 function addRoute(map, line) {
@@ -58,16 +42,6 @@ function addRoute(map, line) {
   add("route-edge", "--panel", 10);
   add("route-road", "--ink", 4, ["!", ["get", "highway"]]);
   add("route-expressway", "--action", 7, ["get", "highway"]);
-}
-
-/** A, B, C... in route order. */
-const pinLetter = (i) => String.fromCharCode(65 + i);
-
-function pin(letter) {
-  const el = document.createElement("div");
-  el.className = "map-pin";
-  el.textContent = letter;
-  return el;
 }
 
 /**
@@ -98,7 +72,7 @@ export default function RouteMap({ line, places }) {
       map = new maplibre.Map({
         container: box.current,
         style: styleUrl(),
-        bounds: boundsOf(latest.current.line),
+        bounds: boundsOf(pointsOf(latest.current.line)),
         fitBoundsOptions: FIT,
         // One finger or the wheel scrolls the page, not the map.
         cooperativeGestures: true,
@@ -133,7 +107,7 @@ export default function RouteMap({ line, places }) {
         // Before the style loads there is no source yet; style.load draws the latest line.
         map.getSource("route")?.setData(toGeoJson(next.line));
         place(next);
-        map.fitBounds(boundsOf(next.line), FIT);
+        map.fitBounds(boundsOf(pointsOf(next.line)), FIT);
       };
       let theme = currentTheme();
       watcher = new MutationObserver(() => {
@@ -161,12 +135,7 @@ export default function RouteMap({ line, places }) {
         <div ref={box} className="absolute! inset-0" />
         {status === "loading" && <p className="note absolute inset-0 grid place-items-center">Loading the map…</p>}
       </div>
-      {line.some((s) => s.highway) && (
-        <figcaption className="note mt-2 flex flex-wrap gap-x-5 gap-y-1">
-          <span className="flex items-center gap-2"><span className="h-1 w-6 rounded-full bg-ink" />City and regular roads</span>
-          <span className="flex items-center gap-2"><span className="h-2 w-6 rounded-full bg-action" />Expressway</span>
-        </figcaption>
-      )}
+      {line.some((s) => s.highway) && <RouteLegend />}
     </figure>
   );
 }

@@ -11,7 +11,7 @@ const PAGES = [
 export default function Masthead({ page, title, note }) {
   return (
     <header className="masthead">
-      <div className="mx-auto max-w-5xl px-4 pt-5 pb-28 sm:pt-7 sm:pb-32">
+      <div className="mx-auto max-w-7xl px-4 pt-5 pb-28 sm:pt-7 sm:pb-32">
         <div className="flex items-center justify-between gap-4">
           <p className="flex items-center gap-2.5 text-lg font-bold">
             <img src={page === "ev" ? "/favicon-ev.svg" : "/favicon.svg"} alt="" width="32" height="32" />

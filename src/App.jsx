@@ -4,6 +4,7 @@ import CostBar from "./components/CostBar.jsx";
 import Section, { StepTitle } from "./components/Section.jsx";
 import Field from "./components/Field.jsx";
 import RouteFinder from "./components/RouteFinder.jsx";
+import TripPlanner from "./components/TripPlanner.jsx";
 import CarProfiles from "./components/CarProfiles.jsx";
 import PriceChips from "./components/PriceChips.jsx";
 import TripCost from "./components/TripCost.jsx";
@@ -18,6 +19,7 @@ import Budget from "./components/Budget.jsx";
 import { computeTrip, tripView, validate, toNumber } from "./lib/calc.js";
 import { DEFAULT_INPUT } from "./lib/defaults.js";
 import { decodeInput, encodeInput } from "./lib/share.js";
+import { MAPBOX_TOKEN } from "./lib/mapbox.js";
 import { load, save } from "./lib/storage.js";
 import { useShare } from "./lib/useShare.js";
 import { BUNDLED_PRICES, fetchPrices, initialFuel } from "./lib/prices.js";
@@ -87,7 +89,7 @@ export default function App() {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetchPrices(ctrl.signal).then(setPrices, () => {});
+    fetchPrices(ctrl.signal).then(setPrices, () => { });
     return () => ctrl.abort();
   }, []);
 
@@ -95,10 +97,10 @@ export default function App() {
     <div className="min-h-screen">
       <Masthead page="gas" title="How much will this drive cost in gas?" note="Follow the steps. Your cost updates as you go." />
 
-      <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 -mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+      <main className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-12 -mt-20 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="card divide-y divide-line lg:col-start-1 lg:row-start-1">
           <Section step={1} title="Enter your trip" note="Search for your places, or type the distance yourself.">
-            <RouteFinder onRoute={applyRoute} />
+            {MAPBOX_TOKEN ? <TripPlanner onRoute={applyRoute} /> : <RouteFinder onRoute={applyRoute} />}
             <Field
               className="mt-5"
               label="Distance, one way"
@@ -164,12 +166,12 @@ export default function App() {
       <CostBar trip={trip} way={way} />
 
       <footer className="border-t border-line">
-        <div className="mx-auto max-w-5xl px-4 pt-8 pb-28 lg:pb-10">
+        <div className="mx-auto max-w-7xl px-4 pt-8 pb-28 lg:pb-10">
           <Sources />
           <div className="mt-6 -ml-3">
             <ThemeToggle />
           </div>
-          <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. Map by OpenFreeMap © OpenMapTiles. Live traffic, when available, © TomTom. Your settings stay in this browser.</p>
+          <p className="note mt-3">Estimates only. Route data © OpenStreetMap contributors via Photon and OSRM. {MAPBOX_TOKEN ? "Places and map © Mapbox." : "Map by OpenFreeMap © OpenMapTiles."} Live traffic, when available, © TomTom. Your settings stay in this browser.</p>
           <MadeBy />
         </div>
       </footer>

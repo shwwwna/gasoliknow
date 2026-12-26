@@ -290,6 +290,14 @@ summary::-webkit-details-marker {
     background: var(--tint);
     box-shadow: inset 0 0 0 2px var(--accent);
   }
+  /* Set by useRowDrag on the row in hand, which has to cover its neighbours. */
+  .trip-row[data-dragging] {
+    position: relative;
+    z-index: 10;
+    border-radius: 0.5rem;
+    background: var(--panel);
+    box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5);
+  }
   .map-pin {
     display: grid;
     place-items: center;
@@ -339,8 +347,9 @@ summary::-webkit-details-marker {
   }
 }
 
-/* MapLibre's stylesheet has no layer, so overrides of it can't be in one either. */
-.maplibregl-map {
+/* MapLibre's and Mapbox's stylesheets have no layer, so overrides of them can't be in one either. */
+.maplibregl-map,
+.mapboxgl-map {
   font-family: inherit;
 }
 .maplibregl-map .maplibregl-ctrl-group:not(:empty) {
@@ -354,16 +363,26 @@ summary::-webkit-details-marker {
 :root[data-theme="dark"] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
   filter: invert(1);
 }
-.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact,
+.mapboxgl-map .mapboxgl-ctrl-attrib.mapboxgl-compact {
   background-color: var(--panel);
   color: var(--ink);
 }
-.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-ctrl-attrib a {
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-ctrl-attrib a,
+.mapboxgl-map .mapboxgl-ctrl-attrib.mapboxgl-ctrl-attrib a {
   color: inherit;
 }
-.maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+.maplibregl-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button,
+.mapboxgl-map .mapboxgl-ctrl-attrib .mapboxgl-ctrl-attrib-button {
   min-height: 0;
 }
-:root[data-theme="dark"] .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+:root[data-theme="dark"] .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button,
+:root[data-theme="dark"] .mapboxgl-ctrl-attrib .mapboxgl-ctrl-attrib-button {
   filter: invert(1);
+}
+/* The "use two fingers" message centres itself on the whole map, whose upper part is covered or clipped. */
+.mapboxgl-map .mapboxgl-scroll-zoom-blocker,
+.mapboxgl-map .mapboxgl-touch-pan-blocker {
+  align-items: flex-end;
+  padding-bottom: 8rem;
 }

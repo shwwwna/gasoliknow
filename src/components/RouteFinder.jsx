@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import PlaceField from "./PlaceField.jsx";
 import RouteMap from "./RouteMap.jsx";
+import RouteSummary from "./RouteSummary.jsx";
 import { MAX_STOPS, distinct, geocode, drivingRoute, googleMapsUrl } from "../lib/route.js";
-import { formatNumber } from "../lib/format.js";
+import { useEntries } from "../lib/useEntries.js";
 
 /** Lets the user correct the place we matched, when the search found several. */
 function Match({ label, places, index, onPick }) {
@@ -25,9 +26,6 @@ function Match({ label, places, index, onPick }) {
   );
 }
 
-let lastKey = 0;
-const blank = () => ({ key: ++lastKey, text: "", place: null });
-
 /** A picked suggestion is exact. Typed text is searched, and may match several places. */
 async function resolve({ text, place }, signal) {
   const found = place ? [place] : distinct(await geocode(text, signal));
@@ -41,39 +39,15 @@ const matchLabel = (i, count) => (i === 0 ? "Starting from" : i === count - 1 ? 
  * Look up the one-way drive between two places, with stops if any, and pass its km, expressway km and traffic delay up.
  * `tolls` follows the expressway km, and `noTraffic` the minutes when there is no live traffic.
  */
-export default function RouteFinder({
-  onRoute,
-  tolls = " (tolls not included)",
-  noTraffic = " without traffic. Live traffic isn't available, so add minutes stuck in traffic under step 4.",
-}) {
-  // In driving order: start, any stops, destination.
-  const [entries, setEntries] = useState(() => [blank(), blank()]);
+export default function RouteFinder({ onRoute, tolls, noTraffic }) {
+  const { entries, setEntries, addStop, removeStop, inputRef, focus } = useEntries();
   const [state, setState] = useState({ status: "idle" });
   const abort = useRef(null);
-  const inputs = useRef(new Map());
-  const focusNext = useRef(null);
   const loading = state.status === "loading";
   const last = entries.length - 1;
   const hasStops = entries.length > 2;
   const filled = entries.filter((e) => e.text.trim());
 
-  // A new stop's box exists only after the render that adds it.
-  useEffect(() => {
-    if (focusNext.current === null) return;
-    inputs.current.get(focusNext.current)?.focus();
-    focusNext.current = null;
-  }, [entries]);
-
-  function addStop() {
-    const stop = blank();
-    focusNext.current = stop.key;
-    setEntries((list) => [...list.slice(0, -1), stop, list.at(-1)]);
-  }
-  function removeStop(key) {
-    setEntries((list) => list.filter((e) => e.key !== key));
-    // The button just pressed is gone, so keep keyboard focus nearby.
-    inputs.current.get(entries[last].key)?.focus();
-  }
   const change = (key, value) => setEntries((list) => list.map((e) => (e.key === key ? { key, ...value } : e)));
 
   async function run(work) {
@@ -97,7 +71,7 @@ export default function RouteFinder({
     if (missing) {
       abort.current?.abort();
       setState({ status: "error", message: missing === entries[0] ? "Enter a starting point." : "Enter a destination." });
-      inputs.current.get(missing.key)?.focus();
+      focus(missing.key);
       return;
     }
     // Stops left empty are skipped.
@@ -127,10 +101,7 @@ export default function RouteFinder({
                 label={label}
                 value={entry}
                 onChange={(value) => change(entry.key, value)}
-                inputRef={(el) => {
-                  if (el) inputs.current.set(entry.key, el);
-                  else inputs.current.delete(entry.key);
-                }}
+                inputRef={inputRef(entry.key)}
                 placeholder={i === 0 ? "e.g. Cubao" : stop ? "e.g. SM North EDSA" : "e.g. Makati"}
                 enterKeyHint={i === last ? "search" : "next"}
               />
@@ -151,14 +122,7 @@ export default function RouteFinder({
       <div aria-live="polite">
         {state.status === "error" && <p className="mt-2 text-sm font-semibold text-danger">{state.message}</p>}
         {state.status === "done" && (
-          <p className="mt-3">
-            <strong>{formatNumber(state.km, 1)} km</strong>
-            {state.highwayKm >= 0.05 && <>, <strong>{formatNumber(state.highwayKm, 1)} km</strong> of it on expressways{tolls}</>}. About {Math.round(state.minutes)} min
-            {state.delayMinutes === null
-              ? noTraffic
-              : `, ${Math.round(state.delayMinutes)} min of that from traffic right now.`}
-            {state.places.length > 2 && " A round trip makes the same stops on the way back."}
-          </p>
+          <RouteSummary route={state} stops={state.places.length > 2} tolls={tolls} noTraffic={noTraffic} />
         )}
       </div>
       {state.line?.length > 0 && state.status !== "error" && <RouteMap line={state.line} places={state.places} />}

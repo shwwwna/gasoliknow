@@ -18,7 +18,7 @@ function label(p) {
 }
 
 /** fetch() that turns network failures into a message a person can act on. */
-async function get(url, signal, what) {
+export async function get(url, signal, what) {
   let res;
   try {
     res = await fetch(url, { signal });
